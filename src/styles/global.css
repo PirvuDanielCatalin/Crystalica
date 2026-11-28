@@ -471,6 +471,15 @@ img {
 
 .header-primary .logo-icon {
   color: var(--color-crystal-teal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-primary .logo-icon img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
 }
 
 .header-primary .logo-text {
