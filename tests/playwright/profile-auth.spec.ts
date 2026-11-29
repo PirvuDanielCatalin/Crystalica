@@ -19,21 +19,29 @@ test.describe('Profile Authentication & Actions', () => {
     );
   });
 
-  test('other profile: follow button is actually VISIBLE', async ({ page }) => {
-      test.skip(test.info().project.name !== "chromium-auth", "Requires authenticated project");
+  // Helper to skip if not authenticated
+  const skipIfNotAuth = (testInfo: any, username: string) => {
+    if (testInfo.project.name !== 'chromium-auth') {
+      testInfo.skip('Requires authenticated project (chromium-auth)');
+    }
+    if (!username) {
+      testInfo.skip('No authenticated user - Clerk auth setup skipped in CI');
+    }
+  };
+
+  test('other profile: follow button is actually VISIBLE', async ({ page }, testInfo) => {
+    skipIfNotAuth(testInfo, currentUsername);
     test.skip(currentUsername.toLowerCase() === OTHER_USER, 'Logged in as the viewed user');
 
     await page.goto(`${BASE_URL}/@${OTHER_USER}`);
     await page.waitForLoadState('networkidle');
 
     const followBtn = page.locator('[data-follow-btn]');
-    // wait until the client script decides to show it
     await expect(followBtn).toBeVisible({ timeout: 15000 });
   });
 
-  test('own profile: follow button is actually HIDDEN', async ({ page }) => {
-      test.skip(test.info().project.name !== "chromium-auth", "Requires authenticated project");
-    test.skip(!currentUsername, 'No authenticated user');
+  test('own profile: follow button is actually HIDDEN', async ({ page }, testInfo) => {
+    skipIfNotAuth(testInfo, currentUsername);
 
     await page.goto(`${BASE_URL}/@${currentUsername}`);
     await page.waitForLoadState('networkidle');
@@ -46,8 +54,8 @@ test.describe('Profile Authentication & Actions', () => {
     await expect(page.locator('[data-follow-btn]')).toBeHidden();
   });
 
-  test('own profile: Community and Settings tabs are visible', async ({ page }) => {
-      test.skip(test.info().project.name !== "chromium-auth", "Requires authenticated project");
+  test('own profile: Community and Settings tabs are visible', async ({ page }, testInfo) => {
+    skipIfNotAuth(testInfo, currentUsername);
     test.skip(!currentUsername, 'No authenticated user');
 
     await page.goto(`${BASE_URL}/@${currentUsername}`);
@@ -62,8 +70,8 @@ test.describe('Profile Authentication & Actions', () => {
     await expect(page.locator('[data-nav-tab="settings"]')).toBeVisible();
   });
 
-  test('other profile: only Portfolio tab is visible', async ({ page }) => {
-      test.skip(test.info().project.name !== "chromium-auth", "Requires authenticated project");
+  test('other profile: only Portfolio tab is visible', async ({ page }, testInfo) => {
+    skipIfNotAuth(testInfo, currentUsername);
     await page.goto(`${BASE_URL}/@${OTHER_USER}`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(800);
@@ -73,8 +81,8 @@ test.describe('Profile Authentication & Actions', () => {
     await expect(page.locator('[data-nav-tab="settings"]')).toBeHidden();
   });
 
-  test('other profile: move/remove actions are NOT visible', async ({ page }) => {
-      test.skip(test.info().project.name !== "chromium-auth", "Requires authenticated project");
+  test('other profile: move/remove actions are NOT visible', async ({ page }, testInfo) => {
+    skipIfNotAuth(testInfo, currentUsername);
     await page.goto(`${BASE_URL}/@${OTHER_USER}`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(800);
@@ -87,8 +95,8 @@ test.describe('Profile Authentication & Actions', () => {
     }
   });
 
-  test('other profile: hovering a crystal does not reveal move/remove', async ({ page }) => {
-      test.skip(test.info().project.name !== "chromium-auth", "Requires authenticated project");
+  test('other profile: hovering a crystal does not reveal move/remove', async ({ page }, testInfo) => {
+    skipIfNotAuth(testInfo, currentUsername);
     await page.goto(`${BASE_URL}/@${OTHER_USER}`);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(800);
@@ -101,9 +109,8 @@ test.describe('Profile Authentication & Actions', () => {
     await expect(actions).toBeHidden();
   });
 
-  test('own profile: Portfolio tab is active and visible', async ({ page }) => {
-      test.skip(test.info().project.name !== "chromium-auth", "Requires authenticated project");
-    test.skip(!currentUsername, 'No authenticated user');
+  test('own profile: Portfolio tab is active and visible', async ({ page }, testInfo) => {
+    skipIfNotAuth(testInfo, currentUsername);
 
     await page.goto(`${BASE_URL}/@${currentUsername}`);
     await page.waitForLoadState('networkidle');
@@ -113,9 +120,8 @@ test.describe('Profile Authentication & Actions', () => {
     await expect(page.locator('[data-tab="portfolio"]')).toBeVisible();
   });
 
-  test('own profile: move/remove actions ARE visible', async ({ page }) => {
-      test.skip(test.info().project.name !== "chromium-auth", "Requires authenticated project");
-    test.skip(!currentUsername, 'No authenticated user');
+  test('own profile: move/remove actions ARE visible', async ({ page }, testInfo) => {
+    skipIfNotAuth(testInfo, currentUsername);
 
     await page.goto(`${BASE_URL}/@${currentUsername}`);
     await page.waitForLoadState('networkidle');
@@ -128,14 +134,14 @@ test.describe('Profile Authentication & Actions', () => {
     const actions = page.locator('.portfolio-item-actions-owner');
     const count = await actions.count();
     if (count === 0) {
-      test.skip(true, 'Own profile has no crystals');
+      testInfo.skip('Own profile has no crystals');
       return;
     }
     await expect(actions.first()).toBeVisible();
   });
 
-  test('other profile: follow toggle works', async ({ page }) => {
-      test.skip(test.info().project.name !== "chromium-auth", "Requires authenticated project");
+  test('other profile: follow toggle works', async ({ page }, testInfo) => {
+    skipIfNotAuth(testInfo, currentUsername);
     test.skip(currentUsername.toLowerCase() === OTHER_USER, 'Logged in as the viewed user');
 
     await page.goto(`${BASE_URL}/@${OTHER_USER}`);
@@ -157,8 +163,8 @@ test.describe('Profile Authentication & Actions', () => {
     }
   });
 
-  test('other profile: following hover shows "Nu mai urmări"', async ({ page }) => {
-      test.skip(test.info().project.name !== "chromium-auth", "Requires authenticated project");
+  test('other profile: following hover shows "Nu mai urmări"', async ({ page }, testInfo) => {
+    skipIfNotAuth(testInfo, currentUsername);
     test.skip(currentUsername.toLowerCase() === OTHER_USER, 'Logged in as the viewed user');
 
     await page.goto(`${BASE_URL}/@${OTHER_USER}`);

@@ -1,0 +1,59 @@
+---
+// src/pages/jocuri.astro
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const games = [
+  {
+    slug: 'quiz',
+    title: 'Test Grilă',
+    description: 'Testează-ți cunoștințele despre cristale cu întrebări la alegere. 3 niveluri: 10, 15 sau 20 întrebări.',
+    icon: '📝',
+    features: ['10/15/20 întrebări', '4 variante', 'Scor final'],
+  },
+  {
+    slug: 'rebus',
+    title: 'Rebus',
+    description: 'Ghicește cristalele din indicii pentru a descoperi cuvântul ascuns. 8-15 rânduri după dificultate.',
+    icon: '🔤',
+    features: ['8-10/11-13/14-15 rânduri', 'Indicii din datele cristalelor', 'Soluție acrostic'],
+  },
+  {
+    slug: 'integrame',
+    title: 'Integrame',
+    description: 'Recompune imaginea cristalelor celula cu celulă. Griduri de 10x10 până la 20x30.',
+    icon: '🧩',
+    features: ['10x10/15x20/20x30', 'Culori din cristale reale', 'Revelare progresivă'],
+  },
+];
+---
+
+<BaseLayout title="Jocuri Crystalica" description="Joacă și învăță despre cristale: Test Grilă, Rebus și Integrame.">
+  <section class="section">
+    <div class="container">
+      <header class="text-center mb-12">
+        <h1 class="font-heading text-4xl lg:text-5xl font-medium tracking-tight mb-4">Jocuri Crystalica</h1>
+        <p class="text-lg text-[var(--color-text-muted)] max-w-2xl mx-auto">
+          Învață despre cristale jucând. Toate întrebările și indiciile provin din datele reale ale cristalelor din enciclopedie.
+        </p>
+      </header>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {games.map(game => (
+          <article class="game-card bg-[var(--color-bg-elevated)] border border-[var(--color-border)] rounded-xl p-6 hover:border-[var(--color-crystal-teal)] transition-colors">
+            <div class="text-5xl mb-4">{game.icon}</div>
+            <h2 class="font-heading text-xl font-medium mb-2">{game.title}</h2>
+            <p class="text-[var(--color-text-muted)] mb-4">{game.description}</p>
+            <ul class="space-y-1 mb-6 text-sm text-[var(--color-text-muted)]">
+              {game.features.map(f => <li key={f} class="flex items-center gap-2">✓ {f}</li>)}
+            </ul>
+            <a href={`/jocuri/${game.slug}`} class="btn btn-primary w-full">Joacă acum</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .game-card { @apply flex flex-col; }
+  </style>
+</BaseLayout>

@@ -1,0 +1,36 @@
+---
+// src/pages/jocuri/integrame.astro
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { generateIntegrameGrid } from '../../lib/games/integrame-generator';
+import IntegrameGame from '../../components/games/IntegrameGame';
+
+const crystals = await getCollection('crystals');
+const crystalData = crystals.map(c => ({
+  name: c.data.name,
+  slug: c.data.slug,
+  chemicalFormula: c.data.chemicalFormula,
+  hardness: c.data.hardness,
+  color: c.data.color,
+  chakras: c.data.chakras,
+  zodiac: c.data.zodiac,
+  properties: c.data.properties,
+  rarity: c.data.rarity,
+  origin: c.data.origin,
+}));
+
+// Generate initial grid for easy difficulty
+const initialGrid = generateIntegrameGrid(crystalData, 'easy');
+---
+
+<BaseLayout title="Integrame - Crystalica" description="Recompune imaginea cristalelor celula cu celulă. Griduri de 10x10 până la 20x30.">
+  <section class="section">
+    <div class="container max-w-5xl">
+      <header class="mb-8 text-center">
+        <h1 class="font-heading text-3xl font-medium mb-2">Integrame</h1>
+        <p class="text-[var(--color-text-muted)]">Recompune mozaicul de culori ale cristalelor. Click pe celule pentru a le revela. Completează întreaga grilă pentru a câștiga.</p>
+      </header>
+      <IntegrameGame client:load grid={initialGrid} />
+    </div>
+  </section>
+</BaseLayout>

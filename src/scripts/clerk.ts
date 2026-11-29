@@ -13,7 +13,7 @@ interface CrystalicaClerkWindow extends Window {
 }
 
 const env = import.meta.env as Record<string, string | undefined>;
-const publishableKey = env.PUBLIC_CLERK_PUBLISHABLE_KEY;
+const publishableKey = env.CLERK_PUBLIC_KEY;
 const browserWindow = typeof window !== 'undefined' ? (window as CrystalicaClerkWindow) : null;
 
 let instance: any = null;
@@ -33,7 +33,7 @@ function extractFrontendApiHost(key: string): string {
 
 if (browserWindow) {
   if (!publishableKey) {
-    console.warn('[Crystalica] PUBLIC_CLERK_PUBLISHABLE_KEY is missing — auth disabled.');
+    console.warn('[Crystalica] CLERK_PUBLIC_KEY is missing — auth disabled.');
   } else if (!browserWindow.Clerk) {
     // Load Clerk from CDN
     const fapiHost = extractFrontendApiHost(publishableKey);
