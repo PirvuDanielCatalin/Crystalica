@@ -6,31 +6,27 @@ import { generateIntegrameGrid } from '../../lib/games/integrame-generator';
 import IntegrameGame from '../../components/games/IntegrameGame';
 
 const crystals = await getCollection('crystals');
-const crystalData = crystals.map(c => ({
-  name: c.data.name,
-  slug: c.data.slug,
-  chemicalFormula: c.data.chemicalFormula,
-  hardness: c.data.hardness,
-  color: c.data.color,
-  chakras: c.data.chakras,
-  zodiac: c.data.zodiac,
-  properties: c.data.properties,
-  rarity: c.data.rarity,
-  origin: c.data.origin,
-}));
+const crystalData = crystals.map((crystal) => crystal.data);
 
-// Generate initial grid for easy difficulty
-const initialGrid = generateIntegrameGrid(crystalData, 'easy');
+// Generate one puzzle per difficulty so switching difficulty changes the puzzle
+const puzzles = {
+  easy: generateIntegrameGrid(crystalData, 'easy'),
+  medium: generateIntegrameGrid(crystalData, 'medium'),
+  hard: generateIntegrameGrid(crystalData, 'hard'),
+};
 ---
 
-<BaseLayout title="Integrame - Crystalica" description="Recompune imaginea cristalelor celula cu celulă. Griduri de 10x10 până la 20x30.">
+<BaseLayout title="Integrame - Crystalica" description="Integramă cu definiții în careu: urmează săgețile și completează numele cristalelor. Careuri de 10x10 până la 20x30.">
   <section class="section">
-    <div class="container max-w-5xl">
+    <div class="container max-w-6xl">
       <header class="mb-8 text-center">
         <h1 class="font-heading text-3xl font-medium mb-2">Integrame</h1>
-        <p class="text-[var(--color-text-muted)]">Recompune mozaicul de culori ale cristalelor. Click pe celule pentru a le revela. Completează întreaga grilă pentru a câștiga.</p>
+        <p class="text-[var(--color-text-muted)] max-w-2xl mx-auto">
+          Definițiile stau chiar în careu, lângă cuvintele pe care le descriu.
+          Urmează săgeata și completează numele cristalului.
+        </p>
       </header>
-      <IntegrameGame client:load grid={initialGrid} />
+      <IntegrameGame client:load puzzles={puzzles} />
     </div>
   </section>
 </BaseLayout>

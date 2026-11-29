@@ -198,7 +198,7 @@ const QUESTION_GENERATORS = [
 ];
 
 export function generateQuizQuestions(crystals: CrystalData[], count: number): QuizQuestion[] {
-  const selectedCrystals = crystals.slice(0, Math.min(count * 2, crystals.length));
+  const selectedCrystals = shuffleArray(crystals).slice(0, Math.min(count * 2, crystals.length));
   const questions: QuizQuestion[] = [];
 
   for (let i = 0; i < count; i++) {

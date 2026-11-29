@@ -108,9 +108,11 @@ npm run test:unit
 npm run test:unit:watch
 
 # E2E tests (Playwright)
+# Local și în CI: autentificarea Clerk rulează automat (cont @test), apoi toate testele.
+# CI are nevoie de PUBLIC_CLERK_PUBLISHABLE_KEY (build) și CLERK_SECRET_KEY (runtime).
 npm run test:playwright
 
-# Toate testele (CI)
+# Toate testele (unit + E2E)
 npm run test:all
 ```
 

@@ -14,13 +14,15 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
-  timeout: 120 * 1000,
+  workers: 1,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  timeout: 180 * 1000,
   use: {
     baseURL: 'http://localhost:4321',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    navigationTimeout: 180 * 1000,
+    actionTimeout: 60 * 1000,
   },
   projects: [
     {
@@ -44,7 +46,16 @@ export default defineConfig({
   webServer: reuseServer
     ? undefined // Don't start webServer if reusing external server
     : {
-        command: 'npm run dev',
+        // In CI the site is already built, so serve the production output;
+        // locally without REUSE_SERVER use the dev server.
+        command: process.env.CI ? 'npm run preview -- --port 4321' : 'npm run dev',
+        // Astro auto-backgrounds when it detects an agent environment; these
+        // flags force a foreground server so Playwright can manage its lifetime.
+        env: {
+          ...(process.env as Record<string, string>),
+          ASTRO_DEV_BACKGROUND: '1',
+          ASTRO_PREVIEW_BACKGROUND: '1',
+        },
         url: 'http://localhost:4321',
         reuseExistingServer: !process.env.CI,
         timeout: 120 * 1000,

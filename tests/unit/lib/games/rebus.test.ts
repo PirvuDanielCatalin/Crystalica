@@ -1,281 +1,119 @@
 // tests/unit/lib/games/rebus.test.ts
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 
-import { generateRebus, REBUS_DIFFICULTIES } from '@/lib/games/rebus-generator';
-import type { CrystalData } from '@/lib/games/types';
+import {
+  generateRebus,
+  REBUS_DIFFICULTIES,
+  type RebusDifficulty,
+} from '@/lib/games/rebus-generator';
+import { validateCrossword, wordCellAt } from '@/lib/games/crossword';
+import { createTestCrystals } from './fixtures';
 
-describe('Rebus Game Logic', () => {
-  const mockCrystals: CrystalData[] = [
-    {
-      name: 'Ametist',
-      slug: 'ametist',
-      chemicalFormula: 'SiO2',
-      hardness: 7,
-      color: ['Violet', 'Purple'],
-      chakras: ['Crown'],
-      zodiac: ['Pisces'],
-      properties: ['Calm', 'Intuition'],
-      origin: ['Brazil'],
-      rarity: 'Common',
-    },
-    {
-      name: 'Cuarț',
-      slug: 'cuart',
-      chemicalFormula: 'SiO2',
-      hardness: 7,
-      color: ['Clear', 'White'],
-      chakras: ['All'],
-      zodiac: ['All'],
-      properties: ['Amplify', 'Clarity'],
-      origin: ['Worldwide'],
-      rarity: 'Common',
-    },
-    {
-      name: 'Citrin',
-      slug: 'citrin',
-      chemicalFormula: 'SiO2',
-      hardness: 7,
-      color: ['Yellow', 'Orange'],
-      chakras: ['Solar Plexus'],
-      zodiac: ['Leo'],
-      properties: ['Abundance', 'Joy'],
-      origin: ['Brazil'],
-      rarity: 'Uncommon',
-    },
-    {
-      name: 'Rubin',
-      slug: 'rubin',
-      chemicalFormula: 'Al2O3',
-      hardness: 9,
-      color: ['Red'],
-      chakras: ['Root', 'Heart'],
-      zodiac: ['Leo', 'Cancer'],
-      properties: ['Passion', 'Vitality'],
-      origin: ['Myanmar'],
-      rarity: 'Rare',
-    },
-    {
-      name: 'Smarald',
-      slug: 'smarald',
-      chemicalFormula: 'Be3Al2Si6O18',
-      hardness: 7.5,
-      color: ['Green'],
-      chakras: ['Heart'],
-      zodiac: ['Taurus', 'Gemini'],
-      properties: ['Love', 'Wisdom'],
-      origin: ['Colombia'],
-      rarity: 'Rare',
-    },
-    {
-      name: 'Topaz',
-      slug: 'topaz',
-      chemicalFormula: 'Al2SiO4(F,OH)2',
-      hardness: 8,
-      color: ['Blue', 'Yellow'],
-      chakras: ['Throat'],
-      zodiac: ['Sagittarius'],
-      properties: ['Communication', 'Truth'],
-      origin: ['Brazil'],
-      rarity: 'Uncommon',
-    },
-    {
-      name: 'Diamant',
-      slug: 'diamant',
-      chemicalFormula: 'C',
-      hardness: 10,
-      color: ['Clear'],
-      chakras: ['Crown'],
-      zodiac: ['Aries'],
-      properties: ['Strength', 'Purity'],
-      origin: ['Africa'],
-      rarity: 'Rare',
-    },
-    {
-      name: 'Lazurit',
-      slug: 'lazurit',
-      chemicalFormula: 'Na3Ca(Al3Si3)O12S',
-      hardness: 5.5,
-      color: ['Blue'],
-      chakras: ['Third Eye'],
-      zodiac: ['Sagittarius'],
-      properties: ['Wisdom', 'Truth'],
-      origin: ['Afghanistan'],
-      rarity: 'Uncommon',
-    },
-    {
-      name: 'Turmalină',
-      slug: 'turmalina',
-      chemicalFormula: 'Complex',
-      hardness: 7.5,
-      color: ['Pink', 'Green', 'Black'],
-      chakras: ['Heart', 'Root'],
-      zodiac: ['Libra'],
-      properties: ['Protection', 'Balance'],
-      origin: ['Brazil'],
-      rarity: 'Common',
-    },
-    {
-      name: 'Peridot',
-      slug: 'peridot',
-      chemicalFormula: 'Mg2SiO4',
-      hardness: 6.5,
-      color: ['Green'],
-      chakras: ['Heart', 'Solar Plexus'],
-      zodiac: ['Leo'],
-      properties: ['Prosperity', 'Healing'],
-      origin: ['USA'],
-      rarity: 'Uncommon',
-    },
-    {
-      name: 'Opal',
-      slug: 'opal',
-      chemicalFormula: 'SiO2·nH2O',
-      hardness: 6,
-      color: ['White', 'Multicolor'],
-      chakras: ['All'],
-      zodiac: ['Libra'],
-      properties: ['Inspiration', 'Creativity'],
-      origin: ['Australia'],
-      rarity: 'Common',
-    },
-    {
-      name: 'Granat',
-      slug: 'granat',
-      chemicalFormula: 'Complex',
-      hardness: 7,
-      color: ['Red', 'Green'],
-      chakras: ['Root'],
-      zodiac: ['Aquarius'],
-      properties: ['Energy', 'Passion'],
-      origin: ['India'],
-      rarity: 'Common',
-    },
-    {
-      name: 'Aventurină',
-      slug: 'aventurina',
-      chemicalFormula: 'SiO2',
-      hardness: 7,
-      color: ['Green', 'Blue'],
-      chakras: ['Heart'],
-      zodiac: ['Aries'],
-      properties: ['Luck', 'Opportunity'],
-      origin: ['India'],
-      rarity: 'Common',
-    },
-    {
-      name: 'Hematit',
-      slug: 'hematit',
-      chemicalFormula: 'Fe2O3',
-      hardness: 6,
-      color: ['Silver', 'Black'],
-      chakras: ['Root'],
-      zodiac: ['Aries'],
-      properties: ['Grounding', 'Protection'],
-      origin: ['Brazil'],
-      rarity: 'Common',
-    },
-    {
-      name: 'Labradorită',
-      slug: 'labradorita',
-      chemicalFormula: 'Complex',
-      hardness: 6.5,
-      color: ['Blue', 'Green', 'Gold'],
-      chakras: ['Third Eye', 'Throat'],
-      zodiac: ['Leo'],
-      properties: ['Intuition', 'Magic'],
-      origin: ['Canada'],
-      rarity: 'Uncommon',
-    },
-    {
-      name: 'Malachită',
-      slug: 'malachita',
-      chemicalFormula: 'Cu2CO3(OH)2',
-      hardness: 4,
-      color: ['Green'],
-      chakras: ['Heart', 'Solar Plexus'],
-      zodiac: ['Scorpio'],
-      properties: ['Transformation', 'Protection'],
-      origin: ['Congo'],
-      rarity: 'Common',
-    },
-  ];
+const crystals = createTestCrystals();
 
-  beforeEach(() => {
-    vi.resetModules();
+const DIFFICULTIES: RebusDifficulty[] = ['easy', 'medium', 'hard'];
+
+describe('Rebus generator', () => {
+  it.each(DIFFICULTIES)(
+    'builds a valid %s crossword within the word range',
+    (difficulty) => {
+      const config = REBUS_DIFFICULTIES[difficulty];
+      const puzzle = generateRebus(crystals, difficulty, 1234);
+
+      expect(puzzle.difficulty).toBe(difficulty);
+      expect(puzzle.words.length).toBeGreaterThanOrEqual(config.minWords);
+      expect(puzzle.words.length).toBeLessThanOrEqual(config.maxWords);
+      expect(puzzle.cells).toHaveLength(puzzle.width * puzzle.height);
+      expect(validateCrossword(puzzle)).toEqual({ valid: true, errors: [] });
+    },
+  );
+
+  it.each(DIFFICULTIES)('numbers every %s word and keeps lists in sync', (difficulty) => {
+    const puzzle = generateRebus(crystals, difficulty, 77);
+
+    expect(puzzle.across.length + puzzle.down.length).toBe(puzzle.words.length);
+    expect(puzzle.across.length).toBeGreaterThan(0);
+    expect(puzzle.down.length).toBeGreaterThan(0);
+
+    for (const word of puzzle.words) {
+      expect(word.number).toBeGreaterThan(0);
+      expect(word.answer).toMatch(/^[A-Z]+$/);
+      expect(word.length).toBe(word.answer.length);
+      expect(word.clue.length).toBeGreaterThan(0);
+      expect(word.shortClue.length).toBeGreaterThan(0);
+      expect(word.slug).toBeTruthy();
+
+      const start = wordCellAt(word, 0);
+      const startCell = puzzle.cells[start.row * puzzle.width + start.col];
+      expect(startCell.number).toBe(word.number);
+    }
   });
 
-  it('generateRebus returns correct row count per difficulty', () => {
-    const easy = generateRebus(mockCrystals, 'easy');
-    const medium = generateRebus(mockCrystals, 'medium');
-    const hard = generateRebus(mockCrystals, 'hard');
+  it('uses only single-word crystal answers without duplicates', () => {
+    const puzzle = generateRebus(crystals, 'hard', 42);
+    const answers = puzzle.words.map((word) => word.answer);
+    const displays = puzzle.words.map((word) => word.display);
 
-    expect(easy.rows.length).toBeGreaterThanOrEqual(REBUS_DIFFICULTIES.easy.min);
-    expect(easy.rows.length).toBeLessThanOrEqual(REBUS_DIFFICULTIES.easy.max);
-    expect(medium.rows.length).toBeGreaterThanOrEqual(REBUS_DIFFICULTIES.medium.min);
-    expect(medium.rows.length).toBeLessThanOrEqual(REBUS_DIFFICULTIES.medium.max);
-    expect(hard.rows.length).toBeGreaterThanOrEqual(REBUS_DIFFICULTIES.hard.min);
-    expect(hard.rows.length).toBeLessThanOrEqual(REBUS_DIFFICULTIES.hard.max);
+    expect(new Set(answers).size).toBe(answers.length);
+    expect(displays.every((name) => !/\s/.test(name))).toBe(true);
+    expect(new Set(displays).size).toBe(displays.length);
   });
 
-  it('each row has answer and clues from crystal data', () => {
-    const rebus = generateRebus(mockCrystals, 'easy');
-    rebus.rows.forEach(row => {
-      expect(row.answer).toBeTruthy();
-      expect(row.clues).toBeInstanceOf(Array);
-      expect(row.clues.length).toBeGreaterThan(0);
-      expect(row.crystalSlug).toBeTruthy();
-    });
-  });
+  it('keeps every word inside the grid and crossing another word', () => {
+    const puzzle = generateRebus(crystals, 'medium', 2026);
 
-  it('solution is acrostic of row answers', () => {
-    const rebus = generateRebus(mockCrystals, 'easy');
-    const acrostic = rebus.rows.map(r => r.answer[0].toUpperCase()).join('');
-    expect(rebus.solution).toBe(acrostic);
-  });
-
-  it('rows reference valid crystal slugs', () => {
-    const rebus = generateRebus(mockCrystals, 'easy');
-    const validSlugs = new Set(mockCrystals.map(c => c.slug));
-    rebus.rows.forEach(row => {
-      expect(validSlugs).toContain(row.crystalSlug);
-    });
-  });
-
-  it('clues are derived from crystal properties', () => {
-    const rebus = generateRebus(mockCrystals, 'easy');
-    rebus.rows.forEach(row => {
-      const crystal = mockCrystals.find(c => c.slug === row.crystalSlug);
-      expect(crystal).toBeTruthy();
-      
-      // Check that clues match the crystal's properties
-      const clueText = row.clues.join(' ');
-      if (crystal) {
-        // At least one clue should match
-        const hasMatchingClue = 
-          (crystal.color?.[0] && clueText.includes(crystal.color[0])) ||
-          (crystal.chakras?.[0] && clueText.includes(crystal.chakras[0])) ||
-          (crystal.zodiac?.[0] && clueText.includes(crystal.zodiac[0])) ||
-          (crystal.properties?.[0] && clueText.includes(crystal.properties[0])) ||
-          clueText.includes(`Începe cu: ${crystal.name[0]}`);
-        expect(hasMatchingClue).toBe(true);
+    for (const word of puzzle.words) {
+      for (let index = 0; index < word.length; index += 1) {
+        const { row, col } = wordCellAt(word, index);
+        expect(row).toBeGreaterThanOrEqual(0);
+        expect(row).toBeLessThan(puzzle.height);
+        expect(col).toBeGreaterThanOrEqual(0);
+        expect(col).toBeLessThan(puzzle.width);
       }
-    });
+
+      const crossings = puzzle.words.filter((other) => {
+        if (other.id === word.id || other.direction === word.direction) return false;
+        for (let index = 0; index < word.length; index += 1) {
+          const { row, col } = wordCellAt(word, index);
+          for (let otherIndex = 0; otherIndex < other.length; otherIndex += 1) {
+            const position = wordCellAt(other, otherIndex);
+            if (position.row === row && position.col === col) return true;
+          }
+        }
+        return false;
+      });
+
+      expect(crossings.length).toBeGreaterThan(0);
+    }
   });
 
-  it('no duplicate crystal slugs in rows', () => {
-    const rebus = generateRebus(mockCrystals, 'easy');
-    const slugs = rebus.rows.map(r => r.crystalSlug);
-    const uniqueSlugs = new Set(slugs);
-    expect(uniqueSlugs.size).toBe(slugs.length);
+  it('leaves black squares between unconnected words', () => {
+    const puzzle = generateRebus(crystals, 'easy', 9);
+    const blocks = puzzle.cells.filter((cell) => cell.type === 'block');
+    expect(blocks.length).toBeGreaterThan(0);
   });
 
-  it('difficulty is correctly stored', () => {
-    const easy = generateRebus(mockCrystals, 'easy');
-    const medium = generateRebus(mockCrystals, 'medium');
-    const hard = generateRebus(mockCrystals, 'hard');
-    
-    expect(easy.difficulty).toBe('easy');
-    expect(medium.difficulty).toBe('medium');
-    expect(hard.difficulty).toBe('hard');
+  it('is deterministic for a given seed', () => {
+    const first = generateRebus(crystals, 'medium', 555);
+    const second = generateRebus(crystals, 'medium', 555);
+
+    expect(first.words.map((word) => word.id)).toEqual(
+      second.words.map((word) => word.id),
+    );
+    expect(first.cells.map((cell) => cell.solution)).toEqual(
+      second.cells.map((cell) => cell.solution),
+    );
+  });
+
+  it('derives clues from crystal data instead of using the answer', () => {
+    const puzzle = generateRebus(crystals, 'easy', 31);
+
+    for (const word of puzzle.words) {
+      const crystal = crystals.find((entry) => entry.slug === word.slug);
+      expect(crystal).toBeTruthy();
+      expect(word.clue.length).toBeGreaterThan(20);
+      expect(word.shortClue.length).toBeGreaterThan(0);
+      expect(word.clue).toContain('duritate');
+    }
   });
 });

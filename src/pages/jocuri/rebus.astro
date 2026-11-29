@@ -6,31 +6,27 @@ import { generateRebus } from '../../lib/games/rebus-generator';
 import RebusGame from '../../components/games/RebusGame';
 
 const crystals = await getCollection('crystals');
-const crystalData = crystals.map(c => ({
-  name: c.data.name,
-  slug: c.data.slug,
-  chemicalFormula: c.data.chemicalFormula,
-  hardness: c.data.hardness,
-  color: c.data.color,
-  chakras: c.data.chakras,
-  zodiac: c.data.zodiac,
-  properties: c.data.properties,
-  rarity: c.data.rarity,
-  origin: c.data.origin,
-}));
+const crystalData = crystals.map((crystal) => crystal.data);
 
-// Generate initial puzzle for easy difficulty
-const initialPuzzle = generateRebus(crystalData, 'easy');
+// Generate one puzzle per difficulty so switching difficulty changes the puzzle
+const puzzles = {
+  easy: generateRebus(crystalData, 'easy'),
+  medium: generateRebus(crystalData, 'medium'),
+  hard: generateRebus(crystalData, 'hard'),
+};
 ---
 
-<BaseLayout title="Rebus - Crystalica" description="Ghicește cristalele din indicii pentru a descoperi cuvântul ascuns.">
+<BaseLayout title="Rebus - Crystalica" description="Rebus clasic cu nume de cristale: completează careul folosind definițiile orizontale și verticale.">
   <section class="section">
-    <div class="container max-w-3xl">
+    <div class="container max-w-6xl">
       <header class="mb-8 text-center">
         <h1 class="font-heading text-3xl font-medium mb-2">Rebus</h1>
-        <p class="text-[var(--color-text-muted)]">Rezolvă rebusul ghicind cristalele din indicii. Prima literă fiecărui răspuns formează cuvântul ascuns.</p>
+        <p class="text-[var(--color-text-muted)] max-w-2xl mx-auto">
+          Completează careul cu nume de cristale. Fiecare definiție are un număr,
+          iar cuvintele se încrucișează ca într-un rebus clasic.
+        </p>
       </header>
-      <RebusGame client:load puzzle={initialPuzzle} />
+      <RebusGame client:load puzzles={puzzles} />
     </div>
   </section>
 </BaseLayout>

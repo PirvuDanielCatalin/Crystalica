@@ -1,9 +1,31 @@
 // src/components/games/QuizGame.tsx
-import { useState, useEffect, useCallback } from 'react';
-import type { QuizQuestion, QuizDifficulty } from '@/lib/games/quiz-generator';
+import { useState } from 'react';
+import {
+  QUIZ_DIFFICULTIES,
+  type QuizDifficulty,
+  type QuizQuestion,
+} from '../../lib/games/quiz-generator';
+import DifficultyPicker, { type DifficultyOption } from './DifficultyPicker';
+import GameHud from './GameHud';
+import { formatTime, useGameTimer } from './useGameTimer';
 
 interface QuizGameProps {
   questions: QuizQuestion[];
+}
+
+const DIFFICULTY_OPTIONS: DifficultyOption<QuizDifficulty>[] = [
+  { value: 'easy', label: 'Ușor', detail: '10 întrebări' },
+  { value: 'medium', label: 'Mediu', detail: '15 întrebări' },
+  { value: 'hard', label: 'Greu', detail: '20 întrebări' },
+];
+
+function shuffle<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 
 export default function QuizGame({ questions }: QuizGameProps) {
@@ -13,38 +35,23 @@ export default function QuizGame({ questions }: QuizGameProps) {
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
-  const [timeElapsed, setTimeElapsed] = useState(0);
-  const [timerId, setTimerId] = useState<number | null>(null);
+  const timer = useGameTimer();
 
-  const questionCount = { easy: 10, medium: 15, hard: 20 }[difficulty];
   const currentQuestion = gameQuestions[currentIndex];
 
-  useEffect(() => {
-    const shuffled = [...questions].sort(() => Math.random() - 0.5);
-    setGameQuestions(shuffled.slice(0, questionCount));
-    setAnswers(new Array(questionCount).fill(null));
-  }, [difficulty, questions]);
-
-  const startTimer = useCallback(() => {
-    const id = window.setInterval(() => setTimeElapsed(t => t + 1), 1000);
-    setTimerId(id);
-  }, []);
-
-  const stopTimer = useCallback(() => {
-    if (timerId) window.clearInterval(timerId);
-  }, [timerId]);
-
   const handleStart = () => {
+    const count = QUIZ_DIFFICULTIES[difficulty];
+    const selected = shuffle(questions).slice(0, count);
+    setGameQuestions(selected);
+    setAnswers(new Array(selected.length).fill(null));
     setStarted(true);
     setFinished(false);
     setCurrentIndex(0);
-    setAnswers(new Array(questionCount).fill(null));
-    setTimeElapsed(0);
-    startTimer();
+    timer.start();
   };
 
   const handleAnswer = (index: number) => {
-    setAnswers(prev => {
+    setAnswers((prev) => {
       const next = [...prev];
       next[currentIndex] = index;
       return next;
@@ -53,103 +60,142 @@ export default function QuizGame({ questions }: QuizGameProps) {
 
   const handleNext = () => {
     if (currentIndex < gameQuestions.length - 1) {
-      setCurrentIndex(i => i + 1);
+      setCurrentIndex((i) => i + 1);
     } else {
       handleFinish();
     }
   };
 
   const handleFinish = () => {
-    stopTimer();
+    timer.stop();
     setFinished(true);
   };
 
   const handleRestart = () => {
-    stopTimer();
+    timer.stop();
     setStarted(false);
     setFinished(false);
-    setTimeElapsed(0);
   };
 
   const score = answers.filter((a, i) => a === gameQuestions[i]?.correctIndex).length;
 
   if (!started) {
     return (
-      <div className="quiz-setup text-center p-8">
-        <h2 className="text-2xl font-medium mb-4">Selectează dificultatea</h2>
-        <select
-          className="select select-bordered w-full max-w-xs mx-auto mb-6"
-          value={difficulty}
-          onChange={e => setDifficulty(e.target.value as QuizDifficulty)}
-        >
-          <option value="easy">Ușor — 10 întrebări</option>
-          <option value="medium">Mediu — 15 întrebări</option>
-          <option value="hard">Greu — 20 întrebări</option>
-        </select>
-        <button className="btn btn-primary btn-lg" onClick={handleStart}>
-          Începe jocul
-        </button>
+      <div className="game-shell">
+        <div className="game-setup">
+          <p className="game-eyebrow">Quiz cristale</p>
+          <h2 className="game-setup-title">Alege dificultatea</h2>
+          <p className="game-setup-text">
+            Răspunde la întrebări despre cristale, proprietățile și originile
+            lor. Poți reveni la întrebările anterioare înainte de finalizare.
+          </p>
+
+          <DifficultyPicker
+            legend="Dificultate quiz"
+            options={DIFFICULTY_OPTIONS}
+            value={difficulty}
+            onChange={setDifficulty}
+          />
+
+          <button className="btn btn-primary btn-lg" onClick={handleStart}>
+            Începe quiz-ul
+          </button>
+        </div>
       </div>
     );
   }
 
   if (finished) {
-    const percentage = Math.round((score / gameQuestions.length) * 100);
+    const percentage = gameQuestions.length > 0
+      ? Math.round((score / gameQuestions.length) * 100)
+      : 0;
     return (
-      <div className="quiz-results text-center p-8">
-        <h2 className="text-2xl font-medium mb-2">Joc terminat!</h2>
-        <div className="text-4xl font-bold text-[var(--color-crystal-teal)] mb-2">
-          {score} / {gameQuestions.length} ({percentage}%)
+      <div className="game-shell">
+        <div className="game-result">
+          <p className="game-result-eyebrow">Quiz finalizat</p>
+          <h2 className="game-result-title">
+            {score} / {gameQuestions.length}
+          </h2>
+          <p className="game-result-text">
+            Scor {percentage}% · Timp {formatTime(timer.seconds)}
+          </p>
+          <div className="game-actions game-actions--center">
+            <button className="btn btn-primary" onClick={handleRestart} type="button">
+              Joacă din nou
+            </button>
+            <button
+              className="btn btn-secondary"
+              onClick={() => {
+                setStarted(false);
+                timer.stop();
+              }}
+              type="button"
+            >
+              Schimbă dificultatea
+            </button>
+          </div>
         </div>
-        <p className="mb-4">Timp: {Math.floor(timeElapsed / 60)}:{String(timeElapsed % 60).padStart(2, '0')}</p>
-        <button className="btn btn-primary" onClick={handleRestart}>Joacă din nou</button>
       </div>
     );
   }
 
-  const progress = ((currentIndex + 1) / gameQuestions.length) * 100;
+  const progress = gameQuestions.length > 0
+    ? ((currentIndex + 1) / gameQuestions.length) * 100
+    : 0;
 
   return (
-    <div className="quiz-game">
-      <div className="quiz-header flex justify-between items-center mb-6 p-4 bg-[var(--color-bg-elevated)] rounded-lg">
-        <div>Întrebarea {currentIndex + 1} din {gameQuestions.length}</div>
-        <div className="font-mono text-lg">Timp: {Math.floor(timeElapsed / 60)}:{String(timeElapsed % 60).padStart(2, '0')}</div>
-        <div className="w-48">
-          <progress value={progress} max={100} className="progress progress-primary w-full" />
+    <div className="game-shell">
+      <GameHud
+        stats={[
+          { label: 'Timp', value: formatTime(timer.seconds) },
+          { label: 'Întrebarea', value: `${currentIndex + 1}/${gameQuestions.length}` },
+        ]}
+        progress={progress}
+        progressLabel="Progres quiz"
+      />
+
+      <div className="quiz-card">
+        <p className="quiz-counter">
+          Întrebarea {currentIndex + 1} din {gameQuestions.length}
+        </p>
+        <h3 className="quiz-question">{currentQuestion?.question}</h3>
+
+        <div className="quiz-options" role="radiogroup" aria-label="Variante de răspuns">
+          {currentQuestion?.options.map((option, i) => {
+            const selected = answers[currentIndex] === i;
+            return (
+              <button
+                key={i}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                className={`quiz-option${selected ? ' is-selected' : ''}`}
+                onClick={() => handleAnswer(i)}
+              >
+                <span className="quiz-option-marker" aria-hidden="true">
+                  {String.fromCharCode(65 + i)}
+                </span>
+                <span className="quiz-option-text">{option}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="quiz-question bg-[var(--color-bg-elevated)] p-6 rounded-lg mb-4">
-        <h3 className="text-xl font-medium mb-4">{currentQuestion?.question}</h3>
-        <div className="space-y-2">
-          {currentQuestion?.options.map((option, i) => (
-            <label key={i} className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-[var(--color-bg)]">
-              <input
-                type="radio"
-                name="answer"
-                value={i}
-                checked={answers[currentIndex] === i}
-                onChange={() => handleAnswer(i)}
-                className="radio radio-primary"
-              />
-              <span>{option}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      <div className="quiz-actions flex justify-between">
+      <div className="game-actions">
         <button
           className="btn btn-secondary"
-          onClick={() => setCurrentIndex(i => Math.max(0, i - 1))}
+          onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
           disabled={currentIndex === 0}
+          type="button"
         >
           Anterioră
         </button>
         <button
           className="btn btn-primary"
-          onClick={currentIndex < gameQuestions.length - 1 ? handleNext : handleFinish}
-          disabled={answers[currentIndex] === null}
+          onClick={handleNext}
+          disabled={answers[currentIndex] === null || answers[currentIndex] === undefined}
+          type="button"
         >
           {currentIndex < gameQuestions.length - 1 ? 'Următoarea' : 'Finalizează'}
         </button>

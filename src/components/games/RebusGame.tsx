@@ -1,179 +1,222 @@
 // src/components/games/RebusGame.tsx
-import { useState, useEffect, useCallback } from 'react';
-import type { RebusPuzzle, RebusRow, RebusDifficulty } from '@/lib/games/rebus-generator';
+import { useCallback, useState } from 'react';
+import type { RebusDifficulty, RebusPuzzle } from '../../lib/games/rebus-generator';
+import CrosswordBoard from './CrosswordBoard';
+import DifficultyPicker, { type DifficultyOption } from './DifficultyPicker';
+import GameHud from './GameHud';
+import { formatTime, useGameTimer } from './useGameTimer';
+import { useCrosswordGame } from './useCrosswordGame';
 
 interface RebusGameProps {
-  puzzle: RebusPuzzle;
+  puzzles: Record<RebusDifficulty, RebusPuzzle>;
 }
 
-export default function RebusGame({ puzzle: initialPuzzle }: RebusGameProps) {
+const DIFFICULTY_OPTIONS: DifficultyOption<RebusDifficulty>[] = [
+  { value: 'easy', label: 'Ușor', detail: '8–10 cuvinte' },
+  { value: 'medium', label: 'Mediu', detail: '11–13 cuvinte' },
+  { value: 'hard', label: 'Greu', detail: '14–15 cuvinte' },
+];
+
+export default function RebusGame({ puzzles }: RebusGameProps) {
   const [difficulty, setDifficulty] = useState<RebusDifficulty>('easy');
-  const [puzzle, setPuzzle] = useState<RebusPuzzle>(initialPuzzle);
-  const [answers, setAnswers] = useState<string[]>([]);
   const [started, setStarted] = useState(false);
-  const [finished, setFinished] = useState(false);
-  const [timeElapsed, setTimeElapsed] = useState(0);
-  const [timerId, setTimerId] = useState<number | null>(null);
-  const [showSolution, setShowSolution] = useState(false);
+  const timer = useGameTimer();
+  const puzzle = puzzles[difficulty];
 
-  const rowCount = { easy: 10, medium: 12, hard: 15 }[difficulty];
+  const handleSolved = useCallback(() => {
+    timer.stop();
+  }, [timer.stop]);
 
-  // Generate new puzzle when difficulty changes
-  useEffect(() => {
-    if (!started) {
-      setAnswers(new Array(rowCount).fill(''));
-    }
-  }, [difficulty, rowCount, started]);
-
-  const startTimer = useCallback(() => {
-    const id = window.setInterval(() => setTimeElapsed(t => t + 1), 1000);
-    setTimerId(id);
-  }, []);
-
-  const stopTimer = useCallback(() => {
-    if (timerId) window.clearInterval(timerId);
-  }, [timerId]);
+  const game = useCrosswordGame({ puzzle, onSolved: handleSolved });
 
   const handleStart = () => {
+    game.reset();
+    timer.start();
     setStarted(true);
-    setFinished(false);
-    setShowSolution(false);
-    setAnswers(new Array(rowCount).fill(''));
-    setTimeElapsed(0);
-    startTimer();
-  };
-
-  const handleAnswerChange = (index: number, value: string) => {
-    setAnswers(prev => {
-      const next = [...prev];
-      next[index] = value.toUpperCase();
-      return next;
-    });
-  };
-
-  const handleCheck = () => {
-    stopTimer();
-    setFinished(true);
   };
 
   const handleRestart = () => {
-    stopTimer();
-    setStarted(false);
-    setFinished(false);
-    setShowSolution(false);
-    setTimeElapsed(0);
+    game.reset();
+    timer.start();
   };
 
   const handleShowSolution = () => {
-    stopTimer();
-    setShowSolution(true);
-    setFinished(true);
+    timer.stop();
+    game.solve();
   };
 
-  // Calculate score
-  let correctCount = 0;
-  if (finished) {
-    correctCount = puzzle.rows.filter((row, i) => 
-      answers[i]?.toUpperCase() === row.answer.toUpperCase()
-    ).length;
-  }
-
-  const percentage = finished ? Math.round((correctCount / puzzle.rows.length) * 100) : 0;
+  const totalLetters = game.letterCells.length;
+  const totalWords = puzzle.words.length;
 
   if (!started) {
     return (
-      <div className="rebus-setup text-center p-8">
-        <h2 className="text-2xl font-medium mb-4">Selectează dificultatea</h2>
-        <select
-          className="select select-bordered w-full max-w-xs mx-auto mb-6"
-          value={difficulty}
-          onChange={e => setDifficulty(e.target.value as RebusDifficulty)}
-        >
-          <option value="easy">Ușor — 8-10 rânduri</option>
-          <option value="medium">Mediu — 11-13 rânduri</option>
-          <option value="hard">Greu — 14-15 rânduri</option>
-        </select>
-        <button className="btn btn-primary btn-lg" onClick={handleStart}>
-          Începe jocul
-        </button>
+      <div className="game-shell">
+        <div className="game-setup">
+          <p className="game-eyebrow">Rebus clasic</p>
+          <h2 className="game-setup-title">Alege dificultatea</h2>
+          <p className="game-setup-text">
+            Completează careul cu nume de cristale, folosind definițiile
+            numerotate. Cuvintele se încrucișează, ca într-un rebus adevărat.
+          </p>
+
+          <DifficultyPicker
+            legend="Dificultate rebus"
+            options={DIFFICULTY_OPTIONS}
+            value={difficulty}
+            onChange={setDifficulty}
+          />
+
+          <div className="game-setup-facts">
+            <span>{totalWords} cuvinte</span>
+            <span>{totalLetters} litere</span>
+            <span>
+              careu {puzzle.width}×{puzzle.height}
+            </span>
+          </div>
+
+          <button className="btn btn-primary btn-lg" onClick={handleStart}>
+            Începe rebusul
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="rebus-game">
-      <div className="rebus-header flex flex-col md:flex-row justify-between items-center gap-4 mb-6 p-4 bg-[var(--color-bg-elevated)] rounded-lg">
-        <div className="flex items-center gap-4">
-          <div>Rânduri: {puzzle.rows.length}</div>
-          <div className="font-mono text-lg">Timp: {Math.floor(timeElapsed / 60)}:{String(timeElapsed % 60).padStart(2, '0')}</div>
-        </div>
-        <div className="w-48">
-          <progress value={(answers.filter(a => a).length / puzzle.rows.length) * 100} max={100} className="progress progress-primary w-full" />
-        </div>
-      </div>
+    <div className="game-shell">
+      <GameHud
+        stats={[
+          { label: 'Timp', value: formatTime(timer.seconds) },
+          { label: 'Cuvinte', value: `${game.solvedWords}/${totalWords}` },
+          { label: 'Litere', value: `${game.filledCount}/${totalLetters}` },
+        ]}
+        progress={game.progress}
+        progressLabel="Progres rebus"
+      />
 
-      <div className="rebus-puzzle space-y-4">
-        {puzzle.rows.map((row, index) => (
-          <div key={row.id} className="rebus-row bg-[var(--color-bg-elevated)] p-4 rounded-lg">
-            <div className="flex items-center gap-4 mb-2">
-              <span className="font-mono text-lg w-8 text-center">{index + 1}.</span>
-              <div className="flex-1 space-y-1">
-                {row.clues.map((clue, ci) => (
-                  <span key={ci} className="text-sm text-[var(--color-text-muted)] block">{clue}</span>
-                ))}
-              </div>
-            </div>
-            <input
-              type="text"
-              className="input input-bordered w-full max-w-md"
-              value={answers[index] || ''}
-              onChange={e => handleAnswerChange(index, e.target.value)}
-              placeholder="Răspuns..."
-              disabled={finished}
-              maxLength={50}
-              autoComplete="off"
-              style={{ textTransform: 'uppercase' }}
-            />
-            {finished && (
-              <div className={`mt-2 text-sm ${answers[index]?.toUpperCase() === row.answer.toUpperCase() ? 'text-green-500' : 'text-red-500'}`}>
-                {answers[index]?.toUpperCase() === row.answer.toUpperCase() ? '✓ Corect' : `✗ Greșit — Corect: ${row.answer}`}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+      <div className="game-layout">
+        <div className="game-board-column">
+          <CrosswordBoard
+            puzzle={puzzle}
+            values={game.values}
+            selected={game.selected}
+            direction={game.direction}
+            checked={game.checked}
+            solved={game.solved}
+            disabled={game.solved}
+            variant="rebus"
+            onSelect={game.selectCell}
+            onClueSelect={game.selectWord}
+            onInput={game.inputLetter}
+            onNavigate={game.navigate}
+            onToggleDirection={game.toggleDirection}
+          />
 
-      {showSolution && (
-        <div className="rebus-solution mt-6 p-4 bg-[var(--color-bg-elevated)] rounded-lg">
-          <h3 className="font-medium mb-2">Soluția acrostic: <span className="font-mono text-[var(--color-crystal-teal)]">{puzzle.solution}</span></h3>
-          <p className="text-sm text-[var(--color-text-muted)]">
-            {puzzle.rows.map((r, i) => `${i + 1}. ${r.answer}`).join(' | ')}
+          <p className="game-status" role="status" aria-live="polite">
+            {game.status}
           </p>
-        </div>
-      )}
 
-      {!finished ? (
-        <div className="rebus-actions flex justify-between mt-6">
-          <button className="btn btn-secondary" onClick={handleShowSolution}>
-            Arată soluția
-          </button>
-          <button className="btn btn-primary" onClick={handleCheck} disabled={answers.every(a => !a)}>
-            Verifică
-          </button>
-        </div>
-      ) : (
-        <div className="rebus-results text-center mt-6 p-8">
-          <h2 className="text-2xl font-medium mb-2">Joc terminat!</h2>
-          <div className="text-4xl font-bold text-[var(--color-crystal-teal)] mb-2">
-            {correctCount} / {puzzle.rows.length} ({percentage}%)
+          <div className="game-actions">
+            <button
+              className="btn btn-secondary"
+              onClick={handleRestart}
+              type="button"
+            >
+              Reîncepe
+            </button>
+            <button
+              className="btn btn-secondary"
+              onClick={game.revealLetter}
+              disabled={game.solved}
+              type="button"
+            >
+              Dezvăluie o literă
+            </button>
+            <button
+              className="btn btn-secondary"
+              onClick={handleShowSolution}
+              disabled={game.solved}
+              type="button"
+            >
+              Arată soluția
+            </button>
+            <button
+              className="btn btn-primary"
+              onClick={game.check}
+              disabled={game.solved || game.filledCount === 0}
+              type="button"
+            >
+              Verifică
+            </button>
           </div>
-          <p className="mb-4">Timp: {Math.floor(timeElapsed / 60)}:{String(timeElapsed % 60).padStart(2, '0')}</p>
-          <div className="flex justify-center gap-4">
-            <button className="btn btn-primary" onClick={handleRestart}>Joacă din nou</button>
-            <button className="btn btn-secondary" onClick={() => setShowSolution(true)}>Vezi soluția</button>
+        </div>
+
+        <aside className="clue-panel" aria-label="Definiții rebus">
+          <div className="clue-group">
+            <h3 className="clue-group-title">Orizontal</h3>
+            <ol className="clue-list">
+              {puzzle.across.map((word) => (
+                <li key={word.id}>
+                  <button
+                    type="button"
+                    className={`clue-item${game.currentWord?.id === word.id ? ' is-active' : ''}`}
+                    onClick={() => game.selectWord(word.id)}
+                  >
+                    <span className="clue-number">{word.number}</span>
+                    <span className="clue-text">{word.clue}</span>
+                    <span className="clue-meta">{word.length}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="clue-group">
+            <h3 className="clue-group-title">Vertical</h3>
+            <ol className="clue-list">
+              {puzzle.down.map((word) => (
+                <li key={word.id}>
+                  <button
+                    type="button"
+                    className={`clue-item${game.currentWord?.id === word.id ? ' is-active' : ''}`}
+                    onClick={() => game.selectWord(word.id)}
+                  >
+                    <span className="clue-number">{word.number}</span>
+                    <span className="clue-text">{word.clue}</span>
+                    <span className="clue-meta">{word.length}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </aside>
+      </div>
+
+      {game.solved ? (
+        <div className="game-result">
+          <p className="game-result-eyebrow">Rebus complet</p>
+          <h2 className="game-result-title">Felicitări!</h2>
+          <p className="game-result-text">
+            Ai rezolvat {totalWords} cuvinte în {formatTime(timer.seconds)}.
+          </p>
+          <div className="game-actions game-actions--center">
+            <button className="btn btn-primary" onClick={handleRestart} type="button">
+              Joacă din nou
+            </button>
+            <button
+              className="btn btn-secondary"
+              onClick={() => {
+                setStarted(false);
+                timer.stop();
+                game.reset();
+              }}
+              type="button"
+            >
+              Schimbă dificultatea
+            </button>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

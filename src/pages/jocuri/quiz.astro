@@ -2,6 +2,7 @@
 // src/pages/jocuri/quiz.astro
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { generateQuizQuestions } from '../../lib/games/quiz-generator';
 import QuizGame from '../../components/games/QuizGame';
 
 const crystals = await getCollection('crystals');
@@ -17,6 +18,9 @@ const crystalData = crystals.map(c => ({
   rarity: c.data.rarity,
   origin: c.data.origin,
 }));
+
+// Generate the maximum number of questions; the client picks 10/15/20 per difficulty
+const questions = generateQuizQuestions(crystalData, 20);
 ---
 
 <BaseLayout title="Test Grilă - Crystalica" description="Testează cunoștințele tale despre cristale cu 10, 15 sau 20 întrebări.">
@@ -26,7 +30,7 @@ const crystalData = crystals.map(c => ({
         <h1 class="font-heading text-3xl font-medium mb-2">Test Grilă</h1>
         <p class="text-[var(--color-text-muted)]">Alege dificultatea și răspunde la întrebări despre cristale.</p>
       </header>
-      <QuizGame client:load questions={crystalData} />
+      <QuizGame client:load questions={questions} />
     </div>
   </section>
 </BaseLayout>

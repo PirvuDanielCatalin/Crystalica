@@ -3,6 +3,7 @@
 
 @reference "tailwindcss";
 @import './tokens.css';
+@import './games.css';
 
 /* CSS Reset - modern, minimal */
 *, *::before, *::after {

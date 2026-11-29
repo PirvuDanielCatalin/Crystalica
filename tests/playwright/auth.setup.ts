@@ -7,22 +7,13 @@ const TEST_PASSWORD = 'SmecherSmecher!132';
 
 /**
  * Auth setup for Clerk authentication.
- * Runs in headed mode locally to authenticate with real credentials.
- * In CI/headless, marks test as skipped with clear reason.
+ * Runs against the real Clerk dev instance and saves the browser storage state
+ * for the authenticated test project. Runs both locally and in CI (headless);
+ * CI must provide PUBLIC_CLERK_PUBLISHABLE_KEY at build time and
+ * CLERK_SECRET_KEY at runtime for the SSR profile pages.
  */
-setup('authenticate as @test', async ({ page }, testInfo) => {
-  // In CI/headless, skip with clear annotation (Clerk blocks headless)
-  const isCI = !!process.env.CI;
-  const isHeadless = !process.env.HEADED;
-  
-  if (isCI || isHeadless) {
-    console.log('⚠️  Skipping Clerk auth in CI/headless (Clerk blocks headless browsers)');
-    testInfo.annotations.push({ type: 'issue', description: 'Clerk auth requires headed mode - run locally with HEADED=1' });
-    await testInfo.skip('Clerk authentication requires headed browser (blocked in headless/CI)');
-    return;
-  }
-
-  console.log('🔐 Starting Clerk authentication in headed mode...');
+setup('authenticate as @test', async ({ page }) => {
+  console.log('🔐 Starting Clerk authentication...');
   
   // Go to homepage and wait for Clerk SDK to fully initialize
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
@@ -30,6 +21,7 @@ setup('authenticate as @test', async ({ page }, testInfo) => {
   // Wait for Clerk to be ready - check for the Clerk object or user
   await page.waitForFunction(
     () => window.Clerk !== undefined || window.__crystalicaClerk !== undefined,
+    undefined,
     { timeout: 60000 }
   ).catch(() => console.log('Clerk object not exposed, continuing...'));
   
@@ -119,6 +111,7 @@ setup('authenticate as @test', async ({ page }, testInfo) => {
       const clerk = window.Clerk || window.__crystalicaClerk;
       return clerk?.user !== null && clerk?.user !== undefined;
     },
+    undefined,
     { timeout: 90000 }
   );
   

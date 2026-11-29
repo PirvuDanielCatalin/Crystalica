@@ -1,4 +1,8 @@
 import { defineConfig } from 'vitest/config';
+import { fileURLToPath } from 'node:url';
+
+const srcDir = fileURLToPath(new URL('./src', import.meta.url));
+const contentMock = fileURLToPath(new URL('./tests/unit/mocks/astro-content.ts', import.meta.url));
 
 export default defineConfig({
   test: {
@@ -13,8 +17,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': '/home/daniel/Workdir/PersonalGithub/Crystalica/src',
-      'astro:content': '/home/daniel/Workdir/PersonalGithub/Crystalica/tests/unit/mocks/astro-content.ts',
+      '@': srcDir,
+      'astro:content': contentMock,
     },
   },
 });
