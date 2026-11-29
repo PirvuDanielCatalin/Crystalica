@@ -34,6 +34,11 @@ export default defineConfig({
 
   env: {
     schema: {
+      PUBLIC_CLERK_PUBLISHABLE_KEY: envField.string({
+        context: 'client',
+        access: 'public',
+        optional: true,
+      }),
       CLERK_SECRET_KEY: envField.string({
         context: 'server',
         access: 'secret',

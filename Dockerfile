@@ -13,8 +13,8 @@ WORKDIR /app
 
 # Cheia publică Clerk e inlinată în build (import.meta.env), deci ARG + ENV.
 # E non-secret (public key) și nu rămâne în imaginea finală.
-ARG CLERK_PUBLIC_KEY
-ENV CLERK_PUBLIC_KEY=${CLERK_PUBLIC_KEY} \
+ARG PUBLIC_CLERK_PUBLISHABLE_KEY
+ENV PUBLIC_CLERK_PUBLISHABLE_KEY=${PUBLIC_CLERK_PUBLISHABLE_KEY} \
     NODE_ENV=production
 
 COPY package.json package-lock.json ./

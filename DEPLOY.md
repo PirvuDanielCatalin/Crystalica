@@ -64,7 +64,7 @@ Când configurezi repository-ul pe [Cloudflare Dashboard](https://dash.cloudflar
 
 Variabile de mediu (Settings → Environment variables), atât pentru Production cât și pentru Preview:
 
-- `CLERK_PUBLIC_KEY` — cheia publică Clerk (client)
+- `PUBLIC_CLERK_PUBLISHABLE_KEY` — cheia publică Clerk (client)
 - `CLERK_SECRET_KEY` — cheia secretă Clerk (server, marcată ca *Secret*)
 
 Fără `CLERK_SECRET_KEY`, paginile de profil se randau cu mesajul „Profil negăsit”.

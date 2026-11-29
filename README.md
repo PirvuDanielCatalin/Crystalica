@@ -123,7 +123,7 @@ Imaginea rulează build-ul de producție prin `wrangler pages dev` (workerd), ex
 ```bash
 # 1. Pregătește variabilele de mediu
 cp .env.example .env
-# Completează CLERK_PUBLIC_KEY și CLERK_SECRET_KEY în .env
+# Completează PUBLIC_CLERK_PUBLISHABLE_KEY și CLERK_SECRET_KEY în .env
 
 # 2. Build + rulare
 docker compose up --build
@@ -131,7 +131,7 @@ docker compose up --build
 
 Site-ul este disponibil la `http://localhost:4321` (portul se poate schimba cu `APP_PORT` în `.env`).
 
-**Notă:** `CLERK_PUBLIC_KEY` este **necesară la build** (se inline-uiește în bundle), în timp ce `CLERK_SECRET_KEY` e secret de runtime (fără ea, rutele `/@[username]` nu pot interoga Clerk).
+**Notă:** `PUBLIC_CLERK_PUBLISHABLE_KEY` este **necesară la build** (se inline-uiește în bundle), în timp ce `CLERK_SECRET_KEY` e secret de runtime (fără ea, rutele `/@[username]` nu pot interoga Clerk).
 
 ### Release (GHCR)
 
@@ -150,7 +150,7 @@ La fiecare push pe `main`, CI-ul creează automat un tag semver și publică ima
    - **Framework preset**: Astro
    - **Build command**: `npm run build`
    - **Build output directory**: `dist/client`
-4. Adaugă variabilele de mediu `CLERK_PUBLIC_KEY` și `CLERK_SECRET_KEY` (secret).
+4. Adaugă variabilele de mediu `PUBLIC_CLERK_PUBLISHABLE_KEY` și `CLERK_SECRET_KEY` (secret).
 5. Publică.
 
 Site-ul va fi disponibil la `https://crystalica.pages.dev` (sau domeniul custom configurat).

@@ -10,8 +10,8 @@ if [ -n "${CLERK_SECRET_KEY:-}" ]; then
   printf 'CLERK_SECRET_KEY=%s\n' "$CLERK_SECRET_KEY" >> "$DEV_VARS"
 fi
 
-if [ -n "${CLERK_PUBLIC_KEY:-}" ]; then
-  printf 'CLERK_PUBLIC_KEY=%s\n' "$CLERK_PUBLIC_KEY" >> "$DEV_VARS"
+if [ -n "${PUBLIC_CLERK_PUBLISHABLE_KEY:-}" ]; then
+  printf 'PUBLIC_CLERK_PUBLISHABLE_KEY=%s\n' "$PUBLIC_CLERK_PUBLISHABLE_KEY" >> "$DEV_VARS"
 fi
 
 chmod 600 "$DEV_VARS"
