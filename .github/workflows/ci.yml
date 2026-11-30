@@ -83,9 +83,8 @@ jobs:
         run: |
           export PUBLIC_CLERK_PUBLISHABLE_KEY="${{ secrets.PUBLIC_CLERK_PUBLISHABLE_KEY }}"
           export CLERK_SECRET_KEY="${{ secrets.CLERK_SECRET_KEY }}"
-          # Create .dev.vars for wrangler dev (used by astro preview via Cloudflare adapter)
-          printf 'PUBLIC_CLERK_PUBLISHABLE_KEY=%s\nCLERK_SECRET_KEY=%s\n' "$PUBLIC_CLERK_PUBLISHABLE_KEY" "$CLERK_SECRET_KEY" > .dev.vars
-          nohup npm run preview -- --port 4321 > preview.log 2>&1 &
+          # Explicitly pass env vars to the background process to ensure wrangler dev inherits them
+          nohup env PUBLIC_CLERK_PUBLISHABLE_KEY="$PUBLIC_CLERK_PUBLISHABLE_KEY" CLERK_SECRET_KEY="$CLERK_SECRET_KEY" npm run preview -- --port 4321 > preview.log 2>&1 &
           echo $! > preview.pid
           # Wait for server to be ready
           for _ in {1..60}; do
