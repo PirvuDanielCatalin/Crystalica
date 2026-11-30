@@ -109,12 +109,23 @@ npm run test:unit:watch
 
 # E2E tests (Playwright)
 # Local și în CI: autentificarea Clerk rulează automat (cont @test), apoi toate testele.
-# CI are nevoie de PUBLIC_CLERK_PUBLISHABLE_KEY (build) și CLERK_SECRET_KEY (runtime).
+# CI are nevoie de secretele GitHub PUBLIC_CLERK_PUBLISHABLE_KEY (build) și CLERK_SECRET_KEY (runtime).
 npm run test:playwright
 
 # Toate testele (unit + E2E)
 npm run test:all
 ```
+
+### CI
+
+Workflow-ul `.github/workflows/ci.yml` rulează:
+
+- **Test** — unit tests, build și Playwright, cu secretele GitHub `PUBLIC_CLERK_PUBLISHABLE_KEY` și `CLERK_SECRET_KEY`.
+- **Semgrep OSS** — analiză statică pe pull request.
+- **Trivy Config** — scanare IaC (Dockerfile, workflow-uri) pe pull request.
+- **Trivy Filesystem** — scanare dependențe și sistem de fișiere pe pull request.
+- **Trivy Image** — build Docker și scanare a imaginii containerului pe pull request.
+- **CodeQL** — acoperit de GitHub default setup, nu de workflow.
 
 ---
 

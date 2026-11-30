@@ -18,7 +18,9 @@ ENV PUBLIC_CLERK_PUBLISHABLE_KEY=${PUBLIC_CLERK_PUBLISHABLE_KEY} \
     NODE_ENV=production
 
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# NODE_ENV=production e setat mai sus, dar build-ul Astro are nevoie și de
+# devDependencies (@astrojs/react, @tailwindcss/vite etc.).
+RUN npm ci --include=dev --no-audit --no-fund
 
 COPY . .
 RUN npm run build

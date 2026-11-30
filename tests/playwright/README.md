@@ -31,8 +31,8 @@ npx playwright show-report
 
 Autentificarea folosește contul Clerk `@test` și se salvează în
 `tests/playwright/.auth/user.json`. Setup-ul rulează automat atât local, cât și
-în CI (headless). CI are nevoie de `PUBLIC_CLERK_PUBLISHABLE_KEY` la build și
-`CLERK_SECRET_KEY` la runtime pentru rutele SSR de profil.
+în CI (headless). CI are nevoie de secretele GitHub `PUBLIC_CLERK_PUBLISHABLE_KEY`
+la build și `CLERK_SECRET_KEY` la runtime pentru rutele SSR de profil.
 
 ## Fișiere de teste
 
