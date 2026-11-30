@@ -104,6 +104,13 @@ jobs:
           if [ -f preview.pid ]; then
             kill "$(cat preview.pid)" 2>/dev/null || true
           fi
+      - name: Upload preview log on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: preview-log
+          path: preview.log
+          retention-days: 7
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
