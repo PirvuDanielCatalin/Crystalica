@@ -3,24 +3,23 @@ services:
     build:
       context: .
       args:
-        PUBLIC_CLERK_PUBLISHABLE_KEY: ${PUBLIC_CLERK_PUBLISHABLE_KEY:-}
+        PUBLIC_CLERK_PUBLISHABLE_KEY: ${PUBLIC_CLERK_PUBLISHABLE_KEY}
     image: ghcr.io/pirvudanielcatalin/crystalica:local
     env_file:
       - path: .env
         required: false
     environment:
-      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
-      PUBLIC_CLERK_PUBLISHABLE_KEY: ${PUBLIC_CLERK_PUBLISHABLE_KEY:-}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
     ports:
-      - "${APP_PORT:-4321}:4321"
+      - "127.0.0.1:${APP_PORT:-4321}:4321"
     restart: unless-stopped
     networks:
       - crystalica
     deploy:
       resources:
         limits:
-          cpus: "2.0"
-          memory: 2g
+          cpus: "1.0"
+          memory: 1g
         reservations:
           memory: 256m
     healthcheck:
@@ -35,5 +34,4 @@ services:
       retries: 3
 
 networks:
-  crystalica:
-    name: crystalica
+  crystalica: {}
