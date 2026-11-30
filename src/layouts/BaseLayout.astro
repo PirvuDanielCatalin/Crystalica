@@ -104,5 +104,10 @@ const pageTitle = `${title} | Crystalica`;
     <!-- Botpress Chatbot (Crystalica) — widget flotant, toate paginile -->
     <script src="https://cdn.botpress.cloud/webchat/v5.0/inject.js"></script>
     <script src="https://files.bpcontent.cloud/2026/11/06/07/20261106072916-8JZRHGW5.js" defer></script>
+
+    <!-- Clerk client-side init (loads from CDN, sets __crystalicaClerkStatus) -->
+    <script type="module">
+      import '../scripts/clerk.ts';
+    </script>
   </body>
 </html>
