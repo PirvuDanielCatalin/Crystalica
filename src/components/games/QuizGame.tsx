@@ -83,7 +83,7 @@ export default function QuizGame({ questions }: QuizGameProps) {
     return (
       <div className="game-shell">
         <div className="game-setup">
-          <p className="game-eyebrow">Quiz cristale</p>
+          <p className="game-eyebrow">Test grilă</p>
           <h2 className="game-setup-title">Alege dificultatea</h2>
           <p className="game-setup-text">
             Răspunde la întrebări despre cristale, proprietățile și originile
@@ -91,14 +91,14 @@ export default function QuizGame({ questions }: QuizGameProps) {
           </p>
 
           <DifficultyPicker
-            legend="Dificultate quiz"
+            legend="Dificultate test"
             options={DIFFICULTY_OPTIONS}
             value={difficulty}
             onChange={setDifficulty}
           />
 
           <button className="btn btn-primary btn-lg" onClick={handleStart}>
-            Începe quiz-ul
+            Începe testul
           </button>
         </div>
       </div>
@@ -112,7 +112,7 @@ export default function QuizGame({ questions }: QuizGameProps) {
     return (
       <div className="game-shell">
         <div className="game-result">
-          <p className="game-result-eyebrow">Quiz finalizat</p>
+          <p className="game-result-eyebrow">Test finalizat</p>
           <h2 className="game-result-title">
             {score} / {gameQuestions.length}
           </h2>
@@ -151,7 +151,7 @@ export default function QuizGame({ questions }: QuizGameProps) {
           { label: 'Întrebarea', value: `${currentIndex + 1}/${gameQuestions.length}` },
         ]}
         progress={progress}
-        progressLabel="Progres quiz"
+        progressLabel="Progres test"
       />
 
       <div className="quiz-card">

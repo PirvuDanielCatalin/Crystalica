@@ -51,7 +51,7 @@ test.describe('Quiz game', () => {
     ] as const) {
       await openGame(page, 'quiz');
       await pickDifficulty(page, difficulty);
-      await page.getByRole('button', { name: /începe quiz-ul/i }).click();
+      await page.getByRole('button', { name: /începe testul/i }).click();
 
       await expect(page.locator('.quiz-counter')).toContainText(`din ${count}`);
       await expect(page.locator('.quiz-option')).toHaveCount(4);
@@ -66,7 +66,7 @@ test.describe('Quiz game', () => {
   test('plays a full easy game and shows the result', async ({ page }) => {
     await openGame(page, 'quiz');
     await pickDifficulty(page, /ușor/i);
-    await page.getByRole('button', { name: /începe quiz-ul/i }).click();
+    await page.getByRole('button', { name: /începe testul/i }).click();
 
     for (let index = 0; index < 10; index += 1) {
       await page.locator('.quiz-option').first().click();

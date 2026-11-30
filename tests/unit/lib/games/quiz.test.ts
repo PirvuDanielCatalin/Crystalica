@@ -178,4 +178,124 @@ describe('Quiz Game Logic', () => {
       expect(validSlugs).toContain(q.crystalSlug);
     });
   });
+
+  it('never offers two options with the same base value', () => {
+    // Real crystal entries wrap extra detail in parentheses: "Italia (Sicilia)",
+    // "Rar (calitate gemă)" or "Incolor (matrice)". Those must collapse before
+    // options are compared, otherwise two choices mean the same thing.
+    const crystals: CrystalData[] = [
+      {
+        name: 'Cristal A',
+        slug: 'cristal-a',
+        chemicalFormula: 'SiO2',
+        hardness: 7,
+        chakras: ['Fără'],
+        zodiac: ['Berbec'],
+        origin: ['Italia'],
+        rarity: 'Rar',
+        color: ['Incolor'],
+        properties: ['Calm'],
+      },
+      {
+        name: 'Cristal B',
+        slug: 'cristal-b',
+        chemicalFormula: 'Al2O3',
+        hardness: 8,
+        chakras: ['Fără'],
+        zodiac: ['Taur'],
+        origin: ['Italia (Sicilia)'],
+        rarity: 'Rar (calitate gemă)',
+        color: ['Incolor (matrice)'],
+        properties: ['Claritate'],
+      },
+      {
+        name: 'Cristal C',
+        slug: 'cristal-c',
+        chemicalFormula: 'CaCO3',
+        hardness: 5,
+        chakras: ['Fără'],
+        zodiac: ['Gemeni'],
+        origin: ['Brazilia'],
+        rarity: 'Moderat',
+        color: ['Verde'],
+        properties: ['Echilibru'],
+      },
+      {
+        name: 'Cristal D',
+        slug: 'cristal-d',
+        chemicalFormula: 'FeS2',
+        hardness: 6,
+        chakras: ['Fără'],
+        zodiac: ['Rac'],
+        origin: ['Brazilia (Minas Gerais)'],
+        rarity: 'Moderat (natural)',
+        color: ['Verde (smarald)'],
+        properties: ['Intuiție'],
+      },
+      {
+        name: 'Cristal E',
+        slug: 'cristal-e',
+        chemicalFormula: 'ZnS',
+        hardness: 4,
+        chakras: ['Fără'],
+        zodiac: ['Leu'],
+        origin: ['SUA'],
+        rarity: 'Comun',
+        color: ['Roșu'],
+        properties: ['Curaj'],
+      },
+    ];
+
+    const questions = generateQuizQuestions(crystals, 20);
+    const types = new Set(questions.map((question) => question.type));
+
+    expect(types).toEqual(
+      new Set(['formula', 'hardness', 'color', 'chakra', 'zodiac', 'property', 'rarity', 'origin']),
+    );
+
+    questions.forEach((question) => {
+      const bases = question.options.map((option) =>
+        option
+          .replace(/\s+\([^)]*\)/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase(),
+      );
+      expect(new Set(bases).size).toBe(4);
+    });
+  });
+
+  it('translates English labels and keeps the four options distinct', () => {
+    // The fixtures still use English labels; questions must never show both
+    // "Creativitate" and "Creativity" as if they were different answers.
+    const englishOnly = new Set([
+      'Abundance', 'Passion', 'Love', 'Wisdom', 'Joy', 'Clarity',
+      'Intuition', 'Amplify', 'Root', 'Heart', 'Crown', 'Solar Plexus',
+      'All', 'Pisces', 'Leo', 'Taurus', 'Gemini', 'Cancer', 'Common',
+      'Uncommon', 'Rare', 'Clear', 'White', 'Yellow', 'Orange', 'Red',
+      'Green', 'Brazil', 'Worldwide', 'Thailand',
+    ]);
+
+    const questions = generateQuizQuestions(mockCrystals, 8);
+    const property = questions.find(q => q.type === 'property');
+
+    expect(property).toBeDefined();
+
+    questions.forEach(q => {
+      const keys = q.options.map(option =>
+        option
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim()
+          .toLowerCase(),
+      );
+
+      expect(new Set(keys).size).toBe(4);
+      q.options.forEach(option => {
+        expect(englishOnly.has(option)).toBe(false);
+      });
+    });
+  });
 });
