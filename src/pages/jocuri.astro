@@ -1,0 +1,813 @@
+---
+// src/pages/jocuri.astro
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const crystals = await getCollection('crystals');
+const crystalCount = crystals.length;
+
+// Miniature crossword used only as a decorative preview of the real board.
+const rebusPreview: Array<Array<{ letter: string; number?: number } | null>> = [
+  [null, null, { letter: 'C', number: 2 }, null, null, null],
+  [null, null, { letter: 'U' }, null, null, null],
+  [{ letter: 'A', number: 1 }, { letter: 'G' }, { letter: 'A' }, { letter: 'T' }, null, { letter: 'T', number: 3 }],
+  [null, null, { letter: 'R' }, null, null, { letter: 'O' }],
+  [null, null, { letter: 'T' }, null, null, { letter: 'P' }],
+  [null, null, null, null, null, { letter: 'A' }],
+  [null, null, null, null, null, { letter: 'S' }],
+];
+
+// Miniature integrame: definitions sit inside the grid, next to their words.
+const integramePreview: Array<Array<{ letter: string } | { clue: string; arrow: string } | null>> = [
+  [{ clue: 'VERDE', arrow: '→' }, { letter: 'A' }, { letter: 'G' }, { letter: 'A' }, { letter: 'T' }, null, null, null],
+  [null, null, null, null, null, null, null, null],
+  [{ clue: 'VIOLET', arrow: '→' }, { letter: 'A' }, { letter: 'M' }, { letter: 'E' }, { letter: 'T' }, { letter: 'I' }, { letter: 'S' }, { letter: 'T' }],
+  [null, null, null, null, null, null, null, null],
+  [{ clue: 'GALBEN', arrow: '→' }, { letter: 'C' }, { letter: 'I' }, { letter: 'T' }, { letter: 'R' }, { letter: 'I' }, { letter: 'N' }, null],
+];
+---
+
+<BaseLayout
+  title="Jocuri Crystalica — test grilă, rebus și integrame cu cristale"
+  description="Trei jocuri despre cristale: test grilă cu variante, rebus clasic cu definiții numerotate și integrame cu definiții în careu. Alege dificultatea și joacă."
+>
+  <section class="games-hero" aria-labelledby="games-title">
+    <div class="container games-hero-inner">
+      <div class="games-hero-copy">
+        <p class="games-hero-eyebrow">Joacă și învață</p>
+        <h1 id="games-title">Jocuri Crystalica</h1>
+        <p class="games-hero-lead">
+          Trei moduri de a explora enciclopedia cristalelor: recunoaște
+          proprietăți într-un test grilă, completează un rebus clasic sau
+          descifrează o integramă cu definiții ascunse în careu.
+        </p>
+        <p class="games-hero-note">
+          Fiecare joc are trei dificultăți, iar întrebările și definițiile sunt
+          generate din datele reale ale cristalelor.
+        </p>
+      </div>
+
+      <dl class="games-hero-stats" aria-label="Jocurile în cifre">
+        <div>
+          <dt>Jocuri</dt>
+          <dd>3</dd>
+        </div>
+        <div>
+          <dt>Dificultăți</dt>
+          <dd>3</dd>
+        </div>
+        <div>
+          <dt>Cristale</dt>
+          <dd>{crystalCount}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="games-hub">
+    <div class="container games-hub-inner">
+      <section class="game-feature game-feature--quiz" aria-labelledby="game-quiz-title">
+        <div class="game-feature-copy">
+          <div class="game-feature-top">
+            <span class="game-feature-index" aria-hidden="true">01</span>
+            <p class="game-feature-eyebrow">Cunoștințe</p>
+          </div>
+          <h2 id="game-quiz-title">Test Grilă</h2>
+          <p class="game-feature-lead">
+            Zece, cincisprezece sau douăzeci de întrebări despre formule,
+            durități, culori, chakre și zodii. Alege un singur răspuns și află
+            scorul la final.
+          </p>
+          <ul class="game-feature-points">
+            <li>Patru variante de răspuns, o singură alegere corectă</li>
+            <li>Întrebări generate din fișele cristalelor</li>
+            <li>Scor și timp la finalul testului</li>
+          </ul>
+          <div class="game-feature-footer">
+            <a href="/jocuri/quiz" class="btn game-feature-cta">
+              Joacă acum
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <span class="game-feature-note">10 · 15 · 20 de întrebări</span>
+          </div>
+        </div>
+
+        <div class="game-feature-visual" aria-hidden="true">
+          <div class="quiz-demo">
+            <div class="quiz-demo-bar">
+              <span>Întrebarea 3 din 10</span>
+              <span class="quiz-demo-timer">02:14</span>
+            </div>
+            <p class="quiz-demo-question">Ce formulă chimică are Ametistul?</p>
+            <div class="quiz-demo-options">
+              <span class="quiz-demo-option is-correct">
+                <b>A</b>
+                SiO₂
+                <span class="quiz-demo-check">✓</span>
+              </span>
+              <span class="quiz-demo-option"><b>B</b> Al₂O₃</span>
+              <span class="quiz-demo-option"><b>C</b> CaCO₃</span>
+              <span class="quiz-demo-option"><b>D</b> FeS₂</span>
+            </div>
+            <div class="quiz-demo-progress"><span></span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="game-feature game-feature--rebus" aria-labelledby="game-rebus-title">
+        <div class="game-feature-copy">
+          <div class="game-feature-top">
+            <span class="game-feature-index" aria-hidden="true">02</span>
+            <p class="game-feature-eyebrow">Încrucișare clasică</p>
+          </div>
+          <h2 id="game-rebus-title">Rebus</h2>
+          <p class="game-feature-lead">
+            Un careu adevărat, cu pătrățele negre, numere și definiții
+            orizontale sau verticale. Fiecare răspuns este un nume de cristal.
+          </p>
+          <ul class="game-feature-points">
+            <li>8–10, 11–13 sau 14–15 cuvinte pe careu</li>
+            <li>Definiții numerotate, pe orizontală și verticală</li>
+            <li>Verificare, litere dezvăluite și soluție completă</li>
+          </ul>
+          <div class="game-feature-footer">
+            <a href="/jocuri/rebus" class="btn game-feature-cta">
+              Joacă acum
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <span class="game-feature-note">8–10 · 11–13 · 14–15 cuvinte</span>
+          </div>
+        </div>
+
+        <div class="game-feature-visual" aria-hidden="true">
+          <div class="rebus-demo">
+            <div class="rebus-demo-board">
+              {rebusPreview.map((row) =>
+                row.map((cell) =>
+                  cell ? (
+                    <span class="demo-cell demo-cell--letter">
+                      {cell.number ? <i>{cell.number}</i> : null}
+                      {cell.letter}
+                    </span>
+                  ) : (
+                    <span class="demo-cell demo-cell--block"></span>
+                  ),
+                ),
+              )}
+            </div>
+            <div class="rebus-demo-clues">
+              <span><b>1</b> Orizontal · 4 litere</span>
+              <span><b>2</b> Vertical · 5 litere</span>
+              <span><b>3</b> Vertical · 5 litere</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="game-feature game-feature--integrame" aria-labelledby="game-integrame-title">
+        <div class="game-feature-copy">
+          <div class="game-feature-top">
+            <span class="game-feature-index" aria-hidden="true">03</span>
+            <p class="game-feature-eyebrow">Definiții în careu</p>
+          </div>
+          <h2 id="game-integrame-title">Integrame</h2>
+          <p class="game-feature-lead">
+            Definițiile stau chiar între litere, iar săgețile arată direcția
+            fiecărui cuvânt. Potrivește numele cristalelor după indiciile din
+            grilă.
+          </p>
+          <ul class="game-feature-points">
+            <li>Careuri de 10×10, 15×20 și 20×30</li>
+            <li>Definiții plasate direct în celulele careului</li>
+            <li>Săgeți clare către fiecare răspuns</li>
+          </ul>
+          <div class="game-feature-footer">
+            <a href="/jocuri/integrame" class="btn game-feature-cta">
+              Joacă acum
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <span class="game-feature-note">10×10 · 15×20 · 20×30</span>
+          </div>
+        </div>
+
+        <div class="game-feature-visual" aria-hidden="true">
+          <div class="integrame-demo">
+            <div class="integrame-demo-board">
+              {integramePreview.map((row) =>
+                row.map((cell) =>
+                  cell && 'clue' in cell ? (
+                    <span class="demo-cell demo-cell--clue">
+                      <span>{cell.clue}</span>
+                      <b>{cell.arrow}</b>
+                    </span>
+                  ) : cell && 'letter' in cell ? (
+                    <span class="demo-cell demo-cell--letter">{cell.letter}</span>
+                  ) : (
+                    <span class="demo-cell demo-cell--block"></span>
+                  ),
+                ),
+              )}
+            </div>
+            <p class="integrame-demo-caption">Definițiile și săgețile stau în careu.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* ---------- Hero ---------- */
+
+  .games-hero {
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-20) 0 var(--space-12);
+    border-bottom: 1px solid var(--color-border);
+    background:
+      radial-gradient(ellipse 55% 80% at 12% 0%, rgba(139, 111, 212, 0.1), transparent 62%),
+      radial-gradient(ellipse 45% 70% at 88% 8%, rgba(61, 155, 145, 0.1), transparent 62%),
+      var(--color-bg);
+  }
+
+  .games-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--color-border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
+    background-size: 72px 72px;
+    opacity: 0.28;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 78%);
+    pointer-events: none;
+  }
+
+  .games-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+
+  .games-hero-copy {
+    max-width: 720px;
+  }
+
+  .games-hero-eyebrow {
+    margin: 0 0 var(--space-3);
+    color: var(--color-crystal-teal);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .games-hero h1 {
+    margin: 0 0 var(--space-4);
+    font-size: clamp(2.6rem, 6vw, 4.5rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .games-hero-lead {
+    max-width: 58ch;
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-relaxed);
+  }
+
+  .games-hero-note {
+    max-width: 54ch;
+    margin: 0;
+    color: var(--color-text-light);
+    font-size: var(--text-sm);
+  }
+
+  .games-hero-stats {
+    display: grid;
+    min-width: 216px;
+    margin: 0;
+    overflow: hidden;
+    background: var(--color-border);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+    gap: 1px;
+  }
+
+  .games-hero-stats div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-bg-elevated);
+  }
+
+  .games-hero-stats dt {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .games-hero-stats dd {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
+
+  /* ---------- Hub ---------- */
+
+  .games-hub {
+    padding: var(--space-12) 0 var(--space-20);
+    background: var(--color-bg);
+  }
+
+  .games-hub-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .game-feature {
+    --accent: var(--color-crystal-teal);
+    --accent-ink: var(--color-crystal-teal-dark);
+    --accent-soft: rgba(61, 155, 145, 0.09);
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+    padding: clamp(1.5rem, 4.5vw, 3.5rem);
+    overflow: hidden;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .game-feature::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--accent);
+  }
+
+  .game-feature::after {
+    content: '';
+    position: absolute;
+    top: -170px;
+    right: -130px;
+    width: 360px;
+    height: 360px;
+    background: radial-gradient(circle, var(--accent-soft), transparent 68%);
+    pointer-events: none;
+  }
+
+  .game-feature--quiz {
+    --accent: var(--color-crystal-amethyst);
+    --accent-ink: var(--color-crystal-amethyst-dark);
+    --accent-soft: rgba(139, 111, 212, 0.1);
+  }
+
+  .game-feature--rebus {
+    --accent: var(--color-crystal-teal);
+    --accent-ink: var(--color-crystal-teal-dark);
+    --accent-soft: rgba(61, 155, 145, 0.1);
+  }
+
+  .game-feature--integrame {
+    --accent: var(--color-crystal-rose);
+    --accent-ink: #a04a61;
+    --accent-soft: rgba(232, 160, 180, 0.14);
+  }
+
+  .game-feature > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .game-feature-copy {
+    max-width: 560px;
+  }
+
+  .game-feature-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+  }
+
+  .game-feature-index {
+    font-family: var(--font-heading);
+    font-size: var(--text-3xl);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.35;
+  }
+
+  .game-feature-eyebrow {
+    margin: 0;
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--color-border);
+    color: var(--accent-ink);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .game-feature h2 {
+    margin: 0 0 var(--space-3);
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .game-feature-lead {
+    max-width: 50ch;
+    margin: 0 0 var(--space-5);
+    color: var(--color-text-muted);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+  }
+
+  .game-feature-points {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  .game-feature-points li {
+    position: relative;
+    padding-left: var(--space-5);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+  }
+
+  .game-feature-points li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.55em;
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 1px;
+    transform: rotate(45deg);
+  }
+
+  .game-feature-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .game-feature-cta {
+    background: var(--accent-ink);
+    border-color: var(--accent-ink);
+    color: #fff;
+    box-shadow: var(--shadow-md);
+  }
+
+  .game-feature-cta:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .game-feature-note {
+    color: var(--color-text-light);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  .game-feature-visual {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .game-feature:nth-child(even) .game-feature-visual {
+    order: -1;
+  }
+
+  /* ---------- Quiz demo ---------- */
+
+  .quiz-demo {
+    width: 100%;
+    max-width: 420px;
+    overflow: hidden;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .quiz-demo-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg-hover);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .quiz-demo-timer {
+    color: var(--accent-ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quiz-demo-question {
+    margin: 0;
+    padding: var(--space-4) var(--space-4) var(--space-2);
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    line-height: 1.35;
+    color: var(--color-text);
+  }
+
+  .quiz-demo-options {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+
+  .quiz-demo-option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+  }
+
+  .quiz-demo-option b {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    background: var(--color-bg-hover);
+    border-radius: 50%;
+    color: var(--color-text-muted);
+    font-size: 0.65rem;
+    font-weight: 600;
+  }
+
+  .quiz-demo-option.is-correct {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+
+  .quiz-demo-option.is-correct b {
+    background: var(--accent-ink);
+    color: #fff;
+  }
+
+  .quiz-demo-check {
+    margin-left: auto;
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+
+  .quiz-demo-progress {
+    height: 4px;
+    background: var(--color-bg-active);
+  }
+
+  .quiz-demo-progress span {
+    display: block;
+    width: 30%;
+    height: 100%;
+    background: var(--accent);
+  }
+
+  /* ---------- Rebus demo ---------- */
+
+  .rebus-demo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .rebus-demo-board {
+    display: grid;
+    grid-template-columns: repeat(6, 2.4rem);
+    grid-auto-rows: 2.4rem;
+    gap: 2px;
+    padding: var(--space-3);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  .demo-cell {
+    display: grid;
+    place-items: center;
+    border-radius: 3px;
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .demo-cell--letter {
+    position: relative;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+  }
+
+  .demo-cell--letter i {
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: 0.48rem;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .demo-cell--block {
+    background: var(--color-zinc-800);
+  }
+
+  .rebus-demo-clues {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .rebus-demo-clues span {
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    color: var(--color-text-muted);
+    font-size: 0.68rem;
+  }
+
+  .rebus-demo-clues b {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  /* ---------- Integrame demo ---------- */
+
+  .integrame-demo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .integrame-demo-board {
+    display: grid;
+    grid-template-columns: repeat(8, 2.2rem);
+    grid-auto-rows: 2.2rem;
+    gap: 2px;
+    padding: var(--space-3);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  .integrame-demo .demo-cell--clue {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 2px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    color: var(--accent-ink);
+    font-size: 0.42rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.05;
+    text-align: center;
+  }
+
+  .integrame-demo .demo-cell--clue b {
+    font-size: 0.55rem;
+    line-height: 1;
+  }
+
+  .integrame-demo-caption {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  /* ---------- Responsive ---------- */
+
+  @media (max-width: 960px) {
+    .games-hero-inner {
+      grid-template-columns: 1fr;
+    }
+
+    .games-hero-stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: 100%;
+      min-width: 0;
+    }
+
+    .games-hero-stats div {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-1);
+    }
+
+    .game-feature {
+      grid-template-columns: 1fr;
+    }
+
+    .game-feature:nth-child(even) .game-feature-visual {
+      order: 0;
+    }
+
+    .game-feature-copy {
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .games-hero {
+      padding-top: var(--space-16);
+    }
+
+    .rebus-demo-board {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: 2rem;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .integrame-demo-board {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-auto-rows: 1.7rem;
+      width: 100%;
+    }
+
+    .integrame-demo .demo-cell--clue {
+      font-size: 0.32rem;
+    }
+
+    .game-feature-footer {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .game-feature-cta {
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .game-feature-cta:hover {
+      transform: none;
+    }
+  }
+</style>

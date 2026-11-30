@@ -13,7 +13,7 @@ npx playwright install chromium
 ## Rulare testele
 
 ```bash
-# Toate testele Playwright
+# Toate testele Playwright (autentificarea Clerk rulează automat local)
 npm run test:playwright
 
 # Doar un fișier specific
@@ -29,14 +29,22 @@ npx playwright test tests/playwright/profile-unauth.spec.ts --project=chromium-u
 npx playwright show-report
 ```
 
+Autentificarea folosește contul Clerk `@test` și se salvează în
+`tests/playwright/.auth/user.json`. Setup-ul rulează automat atât local, cât și
+în CI (headless). CI are nevoie de secretele GitHub `PUBLIC_CLERK_PUBLISHABLE_KEY`
+la build și `CLERK_SECRET_KEY` la runtime pentru rutele SSR de profil.
+
 ## Fișiere de teste
 
 | Fișier | Acoperă |
 |--------|---------|
+| `auth.setup.ts` | Autentificare Clerk și salvarea storage state pentru proiectul `chromium-auth` |
+| `helpers/clerk.ts` | Helperi comuni: așteptare Clerk ready, username curent, navigare profil |
 | `profile-auth.spec.ts` | Autentificat: buton de urmărire, tab-uri, acțiuni, contoruri, follow/unfollow |
 | `profile-unauth.spec.ts` | Neautentificat: buton ascuns, acțiuni ascunse, tab-uri ascunse, contoruri de header |
 | `homepage.spec.ts` | Pagina de start: titlu, buton "Explorează Cristalele", bara de căutare, scripturi Botpress |
 | `crystals.spec.ts` | Listarea cristalelor: navigație A-Z, click → detaliu, buton scroll-to-top (stânga) |
+| `games.spec.ts` | Pagina Jocuri: cele 3 carduri, navigare Quiz/Rebus/Integrame, selectoare de dificultate |
 | `navigation.spec.ts` | 404, RSS feed (`/rss.xml`), chatbot Botpress pe toate paginile |
 
 ## Fișiere excluși din Git

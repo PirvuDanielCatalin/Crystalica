@@ -197,7 +197,10 @@ export async function fetchFollowedProfiles(usernames: string[]): Promise<Follow
       const batch = usernamesList.slice(i, i + batchSize);
       const batchResults = await Promise.all(
         batch.map(async (username) => {
-          const cacheKeySingle = `profile:${username}`;
+          // NOTE: distinct namespace from fetchClerkUserProfile's `profile:` cache.
+          // Reusing it here would return a slim FollowedProfile (no collections) to
+          // fetchClerkUserProfile and crash the SSR profile page.
+          const cacheKeySingle = `followed-profile:${username}`;
           const cachedSingle = getCached(cacheKeySingle);
           if (cachedSingle) return cachedSingle;
 

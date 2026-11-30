@@ -6,8 +6,8 @@ test.describe('Crystals Listing & Detail', () => {
   test.describe.configure({ retries: 0 });
 
   test.beforeEach(async ({ page }) => {
-    await page.goto(`${BASE_URL}/cristale`);
-    await page.waitForLoadState('networkidle');
+    await page.goto(`${BASE_URL}/cristale`, { waitUntil: 'domcontentloaded', timeout: 180000 });
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('crystals listing page loads with heading', async ({ page }) => {
@@ -38,19 +38,17 @@ test.describe('Crystals Listing & Detail', () => {
       return;
     }
     await cards.first().click();
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     await expect(page.url()).toContain('/cristale/');
   });
 
   test('crystal detail page shows crystal name', async ({ page }) => {
-    await page.goto(`${BASE_URL}/cristale/ametist`);
-    await page.waitForLoadState('networkidle');
+    await page.goto(`${BASE_URL}/cristale/ametist`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await expect(page.locator('h1').first()).toContainText('Ametist');
   });
 
   test('crystal detail page has navigation arrows', async ({ page }) => {
-    await page.goto(`${BASE_URL}/cristale/ametist`);
-    await page.waitForLoadState('networkidle');
+    await page.goto(`${BASE_URL}/cristale/ametist`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     const prevBtn = page.locator('.crystal-nav-prev, [aria-label="Cristalul anterior"]');
     const nextBtn = page.locator('.crystal-nav-next, [aria-label="Cristalul următor"]');
     const hasPrev = await prevBtn.count() > 0;

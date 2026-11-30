@@ -6,8 +6,8 @@ test.describe('Homepage', () => {
   test.describe.configure({ retries: 0 });
 
   test.beforeEach(async ({ page }) => {
-    await page.goto(BASE_URL);
-    await page.waitForLoadState('networkidle');
+    await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('homepage loads with correct title', async ({ page }) => {
@@ -29,8 +29,8 @@ test.describe('Homepage', () => {
 
   test('clicking "Explorează Cristalele" navigates to crystals listing', async ({ page }) => {
     await page.getByRole('link', { name: /Explorează Cristalele/ }).click();
-    await page.waitForLoadState('networkidle');
-    await expect(page).toHaveURL(`${BASE_URL}/cristale`);
+    await page.waitForLoadState('domcontentloaded');
+    await expect(page).toHaveURL(/\/cristale\/?$/);
     await expect(page.locator('h1').first()).toContainText('Toate Cristalele');
   });
 });

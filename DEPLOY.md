@@ -89,6 +89,65 @@ git push origin feat/nume-feature
 # Creează PR către main
 ```
 
+## Docker / Compose (Local, Production-Like)
+
+Proiectul include `Dockerfile` și `docker-compose.yml` care rulează build-ul de producție și serverul `wrangler pages dev` identic cu runtime-ul Cloudflare Pages.
+
+### Prerequisite
+
+- Docker 24+ și Docker Compose v2 (`docker compose`)
+- Cheile Clerk: `PUBLIC_CLERK_PUBLISHABLE_KEY` (publică) și `CLERK_SECRET_KEY` (secretă)
+
+### Setup
+
+```bash
+# 1. Copiază exemplul și completează cheile
+cp .env.example .env
+# Editează .env și setează:
+# PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+# CLERK_SECRET_KEY=sk_test_...
+
+# 2. Build imaginea (necesită PUBLIC_CLERK_PUBLISHABLE_KEY la build)
+docker compose build
+
+# 3. Pornește containerul
+docker compose up -d
+```
+
+### Acces
+
+- Site: `http://localhost:4321` (portul se schimbă cu `APP_PORT` în `.env`)
+- Healthcheck: `http://localhost:4321/` (verificat de Docker la 30s interval)
+
+### Notă importantă
+
+- `PUBLIC_CLERK_PUBLISHABLE_KEY` este **inlinată la build** (ARG). Fără ea, build-ul eșuează sau bundle-ul client va conține o valoare goală → autentificarea Clerk nu funcționează.
+- `CLERK_SECRET_KEY` este **doar runtime** (citită din `.env` la `docker compose up`). Fără ea, rutele SSR (`/@[username]`) vor întoarce „Profil negăsit”.
+- Portul este binding pe **loopback only** (`127.0.0.1`) pentru securitate. Pentru acces LAN, setează `APP_PORT` și modifică `ports` în `docker-compose.yml`.
+
+### Logs și debug
+
+```bash
+docker compose logs -f crystalica
+docker compose exec crystalica sh   # intra în container (user node)
+```
+
+### Oprire
+
+```bash
+docker compose down
+```
+
+### Versionare imagine
+
+Tag-ul implicit este `:local` (pentru dezvoltare). Pentru CI/CD, etichetează cu SHA sau versiune semantică:
+```bash
+docker tag ghcr.io/pirvudanielcatalin/crystalica:local ghcr.io/pirvudanielcatalin/crystalica:$(git rev-parse --short HEAD)
+docker push ghcr.io/pirvudanielcatalin/crystalica:$(git rev-parse --short HEAD)
+```
+
+---
+
 ## Teste Playwright
 
 Rulați toate testele Playwright cu:

@@ -23,12 +23,13 @@ if (!profile) {
   Astro.response.headers.set('x-robots-tag', 'noindex');
 }
 
-const portfolioSlugs = profile
-  ? new Set(Object.entries(profile.collections).filter(([, s]) => s === 'p').map(([k]) => k))
-  : new Set<string>();
-const wishlistSlugs = profile
-  ? new Set(Object.entries(profile.collections).filter(([, s]) => s === 'w').map(([k]) => k))
-  : new Set<string>();
+const profileCollections = profile?.collections ?? {};
+const portfolioSlugs = new Set(
+  Object.entries(profileCollections).filter(([, s]) => s === 'p').map(([k]) => k),
+);
+const wishlistSlugs = new Set(
+  Object.entries(profileCollections).filter(([, s]) => s === 'w').map(([k]) => k),
+);
 
 // Fetch followers and following data for header counts
 const followers = await fetchFollowersOf(username);

@@ -1,7 +1,7 @@
 {
   "name": "crystalica",
   "type": "module",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "engines": {
     "node": ">=24.0.0"
   },
@@ -14,7 +14,10 @@
     "clean": "rm -rf node_modules/ dist/ .astro/ .cache/ .vscode/ .wrangler/",
     "c_u_i_b": "npm run clean && npm update --ignore-scripts && npm install --ignore-scripts && npm run build",
     "c_u_i_b_d": "npm run c_u_i_b && npm run dev",
-    "test:playwright": "npx playwright test tests/playwright/"
+    "test:playwright": "npx playwright test tests/playwright/",
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest",
+    "test:all": "npm run test:unit && npm run test:playwright"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.2",
@@ -29,6 +32,18 @@
     "wrangler": "^4.159.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.1"
+    "@astrojs/react": "^7.1.9",
+    "@playwright/test": "^1.64.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vitest": "^5.1.2"
   }
 }

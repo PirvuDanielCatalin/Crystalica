@@ -3,6 +3,7 @@ import { defineConfig, envField } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import cloudflare from '@astrojs/cloudflare';
+import react from '@astrojs/react';
 
 import tailwindcss from '@tailwindcss/vite';
 
@@ -11,7 +12,7 @@ export default defineConfig({
   site: 'https://crystalica.pages.dev',
   output: 'static',
   adapter: cloudflare(),
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap(), react()],
 
   markdown: {
     shikiConfig: {
@@ -33,6 +34,11 @@ export default defineConfig({
 
   env: {
     schema: {
+      PUBLIC_CLERK_PUBLISHABLE_KEY: envField.string({
+        context: 'client',
+        access: 'public',
+        optional: true,
+      }),
       CLERK_SECRET_KEY: envField.string({
         context: 'server',
         access: 'secret',

@@ -18,7 +18,9 @@ ENV PUBLIC_CLERK_PUBLISHABLE_KEY=${PUBLIC_CLERK_PUBLISHABLE_KEY} \
     NODE_ENV=production
 
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# NODE_ENV=production e setat mai sus, dar build-ul Astro are nevoie și de
+# devDependencies (@astrojs/react, @tailwindcss/vite etc.).
+RUN npm ci --include=dev --no-audit --no-fund
 
 COPY . .
 RUN npm run build
@@ -38,7 +40,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # wrangler nu e dependență directă (tranzitivă a @astrojs/cloudflare) → global, pinned.
-RUN npm install -g wrangler@4.156.0 --no-audit --no-fund \
+# Versiunea trebuie să coincidă cu package.json (^4.159.0).
+RUN npm install -g wrangler@4.159.0 --no-audit --no-fund \
     && npm cache clean --force
 
 WORKDIR /app
@@ -52,9 +55,5 @@ RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
 
 USER node
 EXPOSE 4321
-
-# Node are fetch nativ — fără curl în imagine.
-HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:4321/').then(r=>{process.exit(r.ok?0:1)}).catch(()=>process.exit(1))"
 
 ENTRYPOINT ["docker-entrypoint.sh"]
