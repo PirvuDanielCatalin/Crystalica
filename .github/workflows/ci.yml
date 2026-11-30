@@ -30,6 +30,8 @@ jobs:
         run: npm ci --prefer-offline
       - name: Build site
         run: npm run build
+        env:
+          PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.PUBLIC_CLERK_PUBLISHABLE_KEY }}
       - name: Verify Cloudflare Pages worker (SSR routes)
         run: test -f dist/client/_worker.js/index.js
       - name: Upload dist artifact
