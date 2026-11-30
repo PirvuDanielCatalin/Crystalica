@@ -56,7 +56,13 @@ Thumbs.db
 AGENTS.md
 .planning/
 
+# Tests
 tests/playwright/.auth/
 test-results/
 playwright-report/
+
+# Coverage
+coverage/
 docs/
+client/
+server/
