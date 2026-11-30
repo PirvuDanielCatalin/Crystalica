@@ -80,7 +80,10 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
       - name: Run Playwright tests
-        run: npm run test:playwright
+        run: |
+          export PUBLIC_CLERK_PUBLISHABLE_KEY="${{ secrets.PUBLIC_CLERK_PUBLISHABLE_KEY }}"
+          export CLERK_SECRET_KEY="${{ secrets.CLERK_SECRET_KEY }}"
+          npm run test:playwright
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
