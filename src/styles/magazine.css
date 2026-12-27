@@ -1,0 +1,163 @@
+/* Magazine & shop profile theme tokens + shared buttons. */
+
+/* Defaults for Magazine UI that sits outside a shop theme (e.g. landing hero). */
+:root {
+  --mag-accent: var(--color-crystal-teal, #3d9b91);
+  --mag-accent-text: #0f5c56;
+  --mag-accent-soft: rgba(61, 155, 145, 0.1);
+  --mag-accent-border: rgba(61, 155, 145, 0.3);
+  --mag-secondary: var(--color-crystal-amethyst, #8b6fd4);
+  --mag-secondary-soft: rgba(139, 111, 212, 0.1);
+  --mag-btn-bg: #0f5c56;
+  --mag-btn-hover: #0b4843;
+  --mag-hero-glow: rgba(61, 155, 145, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mag-accent: #4ec9bd;
+    --mag-accent-text: #8fe0d7;
+    --mag-accent-soft: rgba(78, 201, 189, 0.12);
+    --mag-accent-border: rgba(78, 201, 189, 0.34);
+    --mag-secondary: #a58ae6;
+    --mag-secondary-soft: rgba(165, 138, 230, 0.12);
+    --mag-btn-bg: #1a756d;
+    --mag-btn-hover: #229188;
+    --mag-hero-glow: rgba(78, 201, 189, 0.14);
+  }
+}
+
+.mag-theme--stonemania,
+.shop-theme--stonemania {
+  --mag-accent: #6f9b2e;
+  --mag-accent-ink: #4c7320;
+  --mag-accent-text: #4c7320;
+  --mag-accent-soft: rgba(111, 155, 46, 0.12);
+  --mag-accent-border: rgba(111, 155, 46, 0.32);
+  --mag-secondary: #853887;
+  --mag-secondary-soft: rgba(133, 56, 135, 0.1);
+  --mag-btn-bg: #4c7320;
+  --mag-btn-hover: #3d5d19;
+  --mag-hero-glow: rgba(111, 155, 46, 0.16);
+}
+
+.mag-theme--universul,
+.shop-theme--universul {
+  --mag-accent: #2571c4;
+  --mag-accent-ink: #1b579c;
+  --mag-accent-text: #1b579c;
+  --mag-accent-soft: rgba(37, 113, 196, 0.1);
+  --mag-accent-border: rgba(37, 113, 196, 0.28);
+  --mag-secondary: #3e9fd1;
+  --mag-secondary-soft: rgba(62, 159, 209, 0.12);
+  --mag-btn-bg: #1b579c;
+  --mag-btn-hover: #154985;
+  --mag-hero-glow: rgba(37, 113, 196, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  .mag-theme--stonemania,
+  .shop-theme--stonemania {
+    --mag-accent: #9bc65a;
+    --mag-accent-ink: #c3e18c;
+    --mag-accent-text: #c3e18c;
+    --mag-accent-soft: rgba(155, 198, 90, 0.12);
+    --mag-accent-border: rgba(155, 198, 90, 0.34);
+    --mag-secondary: #d58fd6;
+    --mag-secondary-soft: rgba(213, 143, 214, 0.12);
+    --mag-btn-bg: #5b8526;
+    --mag-btn-hover: #6f9b2e;
+    --mag-hero-glow: rgba(155, 198, 90, 0.14);
+  }
+
+  .mag-theme--universul,
+  .shop-theme--universul {
+    --mag-accent: #6eb4f2;
+    --mag-accent-ink: #9ccfff;
+    --mag-accent-text: #9ccfff;
+    --mag-accent-soft: rgba(110, 180, 242, 0.13);
+    --mag-accent-border: rgba(110, 180, 242, 0.34);
+    --mag-secondary: #7cc9ed;
+    --mag-secondary-soft: rgba(124, 201, 237, 0.12);
+    --mag-btn-bg: #2569b5;
+    --mag-btn-hover: #2f7dd1;
+    --mag-hero-glow: rgba(110, 180, 242, 0.14);
+  }
+}
+
+/* Shared promotional buttons */
+.mag-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 42px;
+  padding: 0.55rem 1.05rem;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.mag-btn svg {
+  flex: 0 0 auto;
+}
+
+.mag-btn--primary {
+  color: #fff;
+  background: var(--mag-btn-bg);
+  border-color: var(--mag-btn-bg);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+}
+
+.mag-btn--primary:hover {
+  color: #fff;
+  background: var(--mag-btn-hover);
+  border-color: var(--mag-btn-hover);
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.mag-btn--outline {
+  color: var(--color-text);
+  background: var(--color-bg-elevated);
+  border-color: var(--color-border-strong);
+}
+
+.mag-btn--outline:hover {
+  color: var(--color-text);
+  background: var(--color-bg-hover);
+  border-color: var(--mag-accent);
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.mag-btn--ghost {
+  color: var(--color-text);
+  background: transparent;
+  border-color: var(--color-border);
+}
+
+.mag-btn--ghost:hover {
+  color: var(--mag-accent-text);
+  background: var(--mag-accent-soft);
+  border-color: var(--mag-accent-border);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mag-btn:hover {
+    transform: none;
+  }
+}
