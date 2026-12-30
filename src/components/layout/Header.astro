@@ -1,7 +1,15 @@
 ---
 // Header.astro - Two-navbar layout inspired by Fragrantica
-// Primary nav: always visible (logo, Cristale link, search/profile)
-// Secondary nav: scroll-aware (large search bar, auth controls)
+// Primary nav: always visible (logo, section links, search/profile); collapses to a menu on phones
+// Secondary nav: scroll-aware (large search bar, auth controls); auth collapses into the primary profile button on phones
+const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+const navItems = [
+  { href: '/cristale', label: 'Cristale', description: 'Enciclopedie A–Z' },
+  { href: '/jocuri', label: 'Jocuri', description: 'Quiz, rebus și integrame' },
+  { href: '/magazine', label: 'Magazine', description: 'Magazine de cristale din București' },
+];
 ---
 
 <!-- Primary navbar (thin, always visible) -->
@@ -14,8 +22,17 @@
       <span class="logo-text">Crystalica</span>
     </a>
 
-    <a href="/cristale" class="nav-link">Cristale</a>
-    <a href="/jocuri" class="nav-link">Jocuri</a>
+    <nav class="header-nav" aria-label="Navigare principală">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={['nav-link', { 'is-active': isActive(item.href) }]}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
 
     <div class="header-primary-actions">
       <!-- Search trigger icon -->
@@ -36,8 +53,68 @@
         </span>
         <img class="profile-menu-avatar" data-profile-avatar alt="" hidden />
       </button>
+
+      <!-- Mobile menu toggle (only displayed on small screens) -->
+      <button
+        type="button"
+        class="nav-menu-toggle"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+        aria-label="Deschide meniul"
+      >
+        <svg class="nav-menu-icon nav-menu-icon--open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="17" x2="20" y2="17"/>
+        </svg>
+        <svg class="nav-menu-icon nav-menu-icon--close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"/>
+          <line x1="18" y1="6" x2="6" y2="18"/>
+        </svg>
+      </button>
     </div>
   </div>
+
+  <!-- Mobile navigation panel: collapses the primary links + account/search shortcuts -->
+  <div class="mobile-nav-backdrop" data-nav-backdrop hidden></div>
+  <nav id="mobile-nav-panel" class="mobile-nav-panel" data-nav-panel data-nav-menu hidden aria-label="Navigare mobilă">
+    <div class="mobile-nav-inner">
+      <p class="mobile-nav-label">Navigare</p>
+      <div class="mobile-nav-links">
+        {navItems.map((item, index) => (
+          <a
+            href={item.href}
+            class:list={['mobile-nav-link', { 'is-active': isActive(item.href) }]}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            <span class="mobile-nav-link-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <span class="mobile-nav-link-copy">
+              <strong>{item.label}</strong>
+              <small>{item.description}</small>
+            </span>
+            <svg class="mobile-nav-link-arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </a>
+        ))}
+      </div>
+      <div class="mobile-nav-actions">
+        <button type="button" class="mobile-nav-action" data-search-trigger>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span>Caută cristale</span>
+        </button>
+        <button type="button" class="mobile-nav-action" data-mobile-account>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span data-mobile-account-label>Conectare</span>
+        </button>
+      </div>
+    </div>
+  </nav>
 </header>
 
 <!-- Secondary navbar (scroll-aware, appears at top) -->
@@ -51,7 +128,7 @@
       <input type="text" class="secondary-search-input" placeholder="Caută cristale..." aria-label="Caută cristale" data-secondary-search-input readonly />
     </div>
 
-    <!-- Auth controls, right aligned -->
+    <!-- Auth controls, right aligned (desktop/tablet; on phones the primary profile button takes over) -->
     <div class="header-secondary-auth" data-secondary-auth></div>
   </div>
 </div>
@@ -95,6 +172,81 @@
     update();
   })();
 
+  // ===== Mobile primary menu =====
+  (function initMobileNav() {
+    const header = document.querySelector('[data-header-primary]');
+    const toggle = document.querySelector('[data-nav-toggle]');
+    const panel = document.querySelector('[data-nav-panel]');
+    const backdrop = document.querySelector('[data-nav-backdrop]');
+    const mobileAccount = document.querySelector('[data-mobile-account]');
+    if (!header || !toggle || !panel || !backdrop) return;
+
+    const mobileQuery = window.matchMedia('(max-width: 767px)');
+
+    function isOpen() {
+      return toggle.getAttribute('aria-expanded') === 'true';
+    }
+
+    function openNav() {
+      header.classList.add('nav-open');
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.setAttribute('aria-label', 'Închide meniul');
+      panel.hidden = false;
+      backdrop.hidden = false;
+    }
+
+    function closeNav({ restoreFocus = false } = {}) {
+      if (!isOpen() && panel.hidden) return;
+      header.classList.remove('nav-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Deschide meniul');
+      panel.hidden = true;
+      backdrop.hidden = true;
+      if (restoreFocus) toggle.focus();
+    }
+
+    // Exposed so the search trigger can close the menu before opening the overlay.
+    window.__crystalicaCloseMobileNav = closeNav;
+
+    toggle.addEventListener('click', () => {
+      if (isOpen()) {
+        closeNav({ restoreFocus: true });
+      } else {
+        openNav();
+      }
+    });
+
+    backdrop.addEventListener('click', () => closeNav());
+
+    panel.addEventListener('click', (event) => {
+      if (event.target.closest('a, [data-search-trigger], [data-mobile-account]')) {
+        closeNav();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        closeNav({ restoreFocus: true });
+      }
+    });
+
+    const handleViewportChange = (event) => {
+      if (!event.matches) closeNav();
+    };
+    if (typeof mobileQuery.addEventListener === 'function') {
+      mobileQuery.addEventListener('change', handleViewportChange);
+    } else if (typeof mobileQuery.addListener === 'function') {
+      mobileQuery.addListener(handleViewportChange);
+    }
+
+    if (mobileAccount) {
+      mobileAccount.addEventListener('click', () => {
+        const profileBtn = document.querySelector('[data-profile-trigger]');
+        if (profileBtn instanceof HTMLElement) profileBtn.click();
+      });
+    }
+  })();
+
   // ===== Search triggers → open overlay =====
   (function initSearchTriggers() {
     function openSearch() {
@@ -108,6 +260,9 @@
     document.querySelectorAll('[data-search-trigger], [data-secondary-search]').forEach((el) => {
       el.addEventListener('click', (event) => {
         event.preventDefault();
+        if (typeof window.__crystalicaCloseMobileNav === 'function') {
+          window.__crystalicaCloseMobileNav();
+        }
         openSearch();
       });
     });
@@ -119,6 +274,7 @@
     const avatar = document.querySelector('[data-profile-avatar]');
     const guestIcon = document.querySelector('[data-profile-guest]');
     const secondaryAuth = document.querySelector('[data-secondary-auth]');
+    const mobileAccountLabel = document.querySelector('[data-mobile-account-label]');
     if (!profileBtn) return;
 
     function displayName(user) {
@@ -163,6 +319,7 @@
         }
         if (guestIcon) guestIcon.hidden = true;
         profileBtn.setAttribute('aria-label', 'Portofoliul meu');
+        if (mobileAccountLabel) mobileAccountLabel.textContent = 'Portofoliul meu';
       } else {
         if (avatar) {
           avatar.hidden = true;
@@ -170,6 +327,7 @@
         }
         if (guestIcon) guestIcon.hidden = false;
         profileBtn.setAttribute('aria-label', 'Conectare');
+        if (mobileAccountLabel) mobileAccountLabel.textContent = 'Conectare';
       }
     }
 
@@ -230,10 +388,7 @@
       setTimeout(() => clearInterval(interval), 20000);
     }
 
-    profileBtn.addEventListener('click', () => {
-      const clerk = window.__crystalicaClerk;
-      if (!clerk) return;
-
+    function openProfile(clerk) {
       if (clerk.user) {
         const username = clerk.user.username || '';
         if (username) {
@@ -244,6 +399,20 @@
       } else {
         openModal(clerk, 'signIn');
       }
+    }
+
+    profileBtn.addEventListener('click', () => {
+      const clerk = window.__crystalicaClerk;
+      if (clerk && window.__crystalicaClerkStatus === 'ready') {
+        openProfile(clerk);
+        return;
+      }
+
+      // Clerk loads asynchronously from the CDN: if someone clicks before it is
+      // ready, open the popup as soon as it finishes initializing.
+      const status = window.__crystalicaClerkStatus;
+      if (status === 'failed' || status === 'disabled') return;
+      whenClerkReady(openProfile);
     });
 
     whenClerkReady((clerk) => {

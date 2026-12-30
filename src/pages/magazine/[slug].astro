@@ -1,0 +1,2396 @@
+---
+// src/pages/magazine/[slug].astro
+// Promotional shop profile pages for Bucharest crystal shops featured in Magazine.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/magazine/Icon.astro';
+import {
+  magazineShops,
+  getOtherMagazineShop,
+  type MagazineShop,
+} from '../../data/magazine';
+
+export function getStaticPaths() {
+  return magazineShops.map((shop) => ({
+    params: { slug: shop.slug },
+    props: { shop },
+  }));
+}
+
+interface Props {
+  shop: MagazineShop;
+}
+
+const { shop } = Astro.props;
+const otherShop = getOtherMagazineShop(shop.slug);
+const primaryPhone = shop.visit.phones[0] ?? { display: 'Sună magazinul', href: '#' };
+const [featuredGallery, ...secondaryGallery] = shop.gallery;
+
+const pageTitle = `${shop.name} — magazin de cristale în București`;
+const pageDescription = `${shop.name}, ${shop.visit.addressShort}, București: ${shop.kicker}. Vezi programul, adresa, contactul și poveștile din spatele magazinului.`;
+const canonical = `/magazine/${shop.slug}`;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonical={canonical}
+  ogImage={shop.heroImage.src}
+>
+  <div class:list={['shop-page', `shop-theme--${shop.theme}`]}>
+    <!-- Breadcrumb + promotional labels -->
+    <div class="shop-topbar">
+      <div class="container shop-topbar-inner">
+        <nav class="shop-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Acasă</a>
+          <span class="shop-breadcrumb-sep" aria-hidden="true">/</span>
+          <a href="/magazine">Magazine</a>
+          <span class="shop-breadcrumb-sep" aria-hidden="true">/</span>
+          <span aria-current="page">{shop.name}</span>
+        </nav>
+        <div class="shop-topbar-badges">
+          <span class="shop-badge shop-badge--promo">
+            <Icon name="info" size={13} />
+            Prezentare promoțională
+          </span>
+          <span class="shop-badge shop-badge--partner">
+            <Icon name="shieldCheck" size={13} />
+            Magazin partener
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <section class="shop-hero" aria-labelledby="shop-title">
+      <div class="container shop-hero-inner">
+        <div class="shop-hero-copy">
+          <div class="shop-hero-brand">
+            <div class="shop-logo-tile">
+              <img
+                src={shop.logo.src}
+                alt={shop.logo.alt}
+                width={shop.logo.width}
+                height={shop.logo.height}
+                loading="eager"
+                fetchpriority="high"
+              />
+            </div>
+            <span class="shop-est">{shop.established}</span>
+          </div>
+
+          <p class="shop-kicker">{shop.kicker}</p>
+          <h1 id="shop-title">{shop.name}</h1>
+          <p class="shop-tagline">{shop.tagline}</p>
+
+          <dl class="shop-hero-facts">
+            <div>
+              <dt>
+                <span class="shop-fact-icon"><Icon name="pin" size={14} /></span>
+                Showroom
+              </dt>
+              <dd>{shop.visit.address}</dd>
+            </div>
+            <div>
+              <dt>
+                <span class="shop-fact-icon"><Icon name="clock" size={14} /></span>
+                Program
+              </dt>
+              <dd>{shop.visit.hoursShort}</dd>
+            </div>
+          </dl>
+
+          <div class="shop-hero-actions">
+            <a
+              href={shop.visit.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mag-btn mag-btn--primary"
+            >
+              Site oficial
+              <Icon name="arrowUpRight" size={16} />
+            </a>
+            <a
+              href={shop.visit.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mag-btn mag-btn--outline"
+            >
+              <Icon name="pin" size={16} />
+              Vezi pe hartă
+            </a>
+            <a href={primaryPhone.href} class="mag-btn mag-btn--ghost">
+              <Icon name="phone" size={15} />
+              {primaryPhone.display}
+            </a>
+          </div>
+        </div>
+
+        <div class="shop-hero-visual">
+          <div class="shop-hero-glow" aria-hidden="true"></div>
+          <figure class="shop-hero-figure">
+            <img
+              src={shop.heroImage.src}
+              alt={shop.heroImage.alt}
+              width={shop.heroImage.width}
+              height={shop.heroImage.height}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </figure>
+          <div class="shop-hero-card">
+            <span class="shop-hero-card-icon"><Icon name="sparkles" size={18} /></span>
+            <div>
+              <p class="shop-hero-card-label">Showroom în București</p>
+              <p class="shop-hero-card-title">{shop.visit.addressShort}</p>
+              <a href="#vizita" class="shop-hero-card-link">
+                Vezi programul și cum ajungi
+                <Icon name="arrowRight" size={14} />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick facts -->
+    <section class="shop-quickbar" aria-label="Informații rapide despre magazin">
+      <div class="container shop-quickbar-grid">
+        <a
+          href={shop.visit.mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="shop-quick-item"
+        >
+          <span class="shop-quick-icon"><Icon name="pin" size={18} /></span>
+          <span class="shop-quick-copy">
+            <small>Adresă</small>
+            <strong>{shop.visit.addressShort}</strong>
+          </span>
+        </a>
+        <div class="shop-quick-item">
+          <span class="shop-quick-icon"><Icon name="clock" size={18} /></span>
+          <span class="shop-quick-copy">
+            <small>Program</small>
+            <strong>{shop.visit.hoursShort}</strong>
+          </span>
+        </div>
+        <a href={primaryPhone.href} class="shop-quick-item">
+          <span class="shop-quick-icon"><Icon name="phone" size={18} /></span>
+          <span class="shop-quick-copy">
+            <small>Telefon</small>
+            <strong>{primaryPhone.display}</strong>
+          </span>
+        </a>
+        <a
+          href={shop.visit.website}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="shop-quick-item"
+        >
+          <span class="shop-quick-icon"><Icon name="globe" size={18} /></span>
+          <span class="shop-quick-copy">
+            <small>Magazin online</small>
+            <strong>{shop.visit.websiteLabel}</strong>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Story + gallery -->
+    <section class="shop-story" aria-labelledby="shop-story-title">
+      <div class="container shop-story-grid">
+        <div class="shop-story-copy">
+          <p class="shop-section-eyebrow">Povestea magazinului</p>
+          <h2 id="shop-story-title">{shop.storyTitle}</h2>
+          <div class="shop-story-text">
+            {shop.story.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+
+          <ul class="shop-highlights">
+            {shop.highlights.map((item) => (
+              <li class="shop-highlight">
+                <span class="shop-highlight-icon"><Icon name={item.icon} size={18} /></span>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="shop-gallery">
+          {featuredGallery && (
+            <figure class="shop-gallery-main">
+              <img
+                src={featuredGallery.src}
+                alt={featuredGallery.alt}
+                width={featuredGallery.width}
+                height={featuredGallery.height}
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>{featuredGallery.caption}</figcaption>
+            </figure>
+          )}
+          <div class="shop-gallery-grid">
+            {secondaryGallery.map((image) => (
+              <figure class="shop-gallery-item">
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  width={image.width}
+                  height={image.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>{image.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <p class="shop-gallery-credit">
+            <span class="shop-gallery-credit-icon"><Icon name="info" size={14} /></span>
+            <span>Imagini oficiale ale magazinului, folosite în cadrul acestei prezentări promoționale.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product categories -->
+    <section class="shop-offer" aria-labelledby="shop-offer-title">
+      <div class="container">
+        <div class="shop-section-head shop-section-head--split">
+          <div>
+            <p class="shop-section-eyebrow">Ce găsești în magazin</p>
+            <h2 id="shop-offer-title">Selecția {shop.name}</h2>
+          </div>
+          <p class="shop-section-lead">{shop.panelLead}</p>
+        </div>
+
+        <div class="shop-categories">
+          {shop.categories.map((category) => (
+            <article class="shop-category">
+              <span class="shop-category-icon"><Icon name={category.icon} size={22} /></span>
+              <h3>{category.title}</h3>
+              <p>{category.text}</p>
+            </article>
+          ))}
+        </div>
+
+        <div class="shop-offer-cta">
+          <p>
+            <span class="shop-offer-cta-icon"><Icon name="sparkles" size={16} /></span>
+            <span>
+              Catalogul complet, disponibilitatea produselor și comenzile online
+              sunt pe site-ul oficial al magazinului.
+            </span>
+          </p>
+          <a
+            href={shop.visit.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mag-btn mag-btn--outline"
+          >
+            Deschide catalogul online
+            <Icon name="arrowUpRight" size={16} />
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visit + access -->
+    <section id="vizita" class="shop-visit" aria-labelledby="shop-visit-title">
+      <div class="container">
+        <div class="shop-section-head shop-section-head--split">
+          <div>
+            <p class="shop-section-eyebrow">Planifică vizita</p>
+            <h2 id="shop-visit-title">Te așteaptă pe {shop.visit.addressShort}</h2>
+          </div>
+          <p class="shop-section-lead">{shop.lead}</p>
+        </div>
+
+        <div class="shop-visit-grid">
+          <div class="shop-visit-main">
+            <div class="shop-visit-card">
+              <div class="shop-visit-row">
+                <span class="shop-visit-icon"><Icon name="pin" size={20} /></span>
+                <div>
+                  <p class="shop-visit-label">Adresa showroom-ului</p>
+                  <h3>{shop.visit.address}</h3>
+                  <p class="shop-visit-text">{shop.visit.addressNote}</p>
+
+                  {shop.visit.secondLocation && (
+                    <div class="shop-second-location">
+                      <p class="shop-second-title">
+                        <Icon name="pin" size={14} />
+                        {shop.visit.secondLocation.label}
+                      </p>
+                      <p><strong>{shop.visit.secondLocation.address}</strong></p>
+                      <p>{shop.visit.secondLocation.hours}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div class="shop-visit-card">
+              <div class="shop-visit-row">
+                <span class="shop-visit-icon"><Icon name="clock" size={20} /></span>
+                <div class="shop-visit-grow">
+                  <p class="shop-visit-label">Program de vizită</p>
+                  <dl class="shop-hours">
+                    {shop.visit.hours.map((row) => (
+                      <div>
+                        <dt>{row.days}</dt>
+                        <dd>{row.hours}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p class="shop-visit-note">
+                    <span class="shop-visit-note-icon"><Icon name="info" size={14} /></span>
+                    <span>{shop.visit.visitNote}</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="shop-visit-card">
+              <div class="shop-visit-row">
+                <span class="shop-visit-icon"><Icon name="phone" size={20} /></span>
+                <div class="shop-visit-grow">
+                  <p class="shop-visit-label">Contact</p>
+                  <div class="shop-contact-links">
+                    {shop.visit.phones.map((phone) => (
+                      <a href={phone.href}>
+                        <span class="shop-contact-icon"><Icon name="phone" size={15} /></span>
+                        <span>{phone.display}</span>
+                      </a>
+                    ))}
+                    {shop.visit.whatsapp && (
+                      <a
+                        href={shop.visit.whatsapp.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span class="shop-contact-icon"><Icon name="whatsapp" size={15} /></span>
+                        <span>WhatsApp {shop.visit.whatsapp.display}</span>
+                      </a>
+                    )}
+                    <a href={`mailto:${shop.visit.email}`}>
+                      <span class="shop-contact-icon"><Icon name="mail" size={15} /></span>
+                      <span>{shop.visit.email}</span>
+                    </a>
+                    <a
+                      href={shop.visit.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span class="shop-contact-icon"><Icon name="globe" size={15} /></span>
+                      <span>{shop.visit.websiteLabel}</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="shop-visit-actions">
+              <a
+                href={shop.visit.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mag-btn mag-btn--primary"
+              >
+                <Icon name="route" size={17} />
+                Indicații pe hartă
+              </a>
+              <a href={primaryPhone.href} class="mag-btn mag-btn--outline">
+                <Icon name="phone" size={16} />
+                Sună înainte de vizită
+              </a>
+            </div>
+          </div>
+
+          <aside class="shop-access" aria-label="Cum ajungi la magazin">
+            <div class="shop-access-head">
+              <div>
+                <p class="shop-section-eyebrow">Cum ajungi</p>
+                <h3>Zona centrală, pe Bd. I.C. Brătianu</h3>
+              </div>
+              <span class="shop-access-tag">
+                <Icon name="tram" size={14} />
+                Transport în comun
+              </span>
+            </div>
+
+            <div class="shop-route">
+              <div class="shop-route-stop is-current">
+                <span class="shop-route-dot"><Icon name="pin" size={16} /></span>
+                <div class="shop-route-body">
+                  <span class="shop-route-eyebrow">Magazinul prezentat</span>
+                  <strong>{shop.name}</strong>
+                  <span>{shop.visit.addressShort} · Sector 3</span>
+                </div>
+              </div>
+
+              {otherShop && (
+                <a
+                  href={`/magazine/${otherShop.slug}`}
+                  class="shop-route-stop is-other"
+                >
+                  <span class="shop-route-dot"><Icon name="route" size={16} /></span>
+                  <span class="shop-route-body">
+                    <span class="shop-route-eyebrow">Pe același bulevard</span>
+                    <strong>{otherShop.name}</strong>
+                    <span>{otherShop.visit.addressShort} · vezi pagina magazinului</span>
+                  </span>
+                  <span class="shop-route-arrow"><Icon name="arrowRight" size={16} /></span>
+                </a>
+              )}
+            </div>
+
+            <p class="shop-route-caption">
+              <span class="shop-route-caption-icon"><Icon name="compass" size={14} /></span>
+              <span>
+                Ambele showroom-uri sunt pe Bd. I.C. Brătianu, la câteva minute
+                de mers pe jos unul de celălalt. Schemă orientativă, nu la scară.
+              </span>
+            </p>
+
+            <div class="shop-transport">
+              <h4>Transport recomandat</h4>
+              <ul>
+                {shop.visit.transport.map((line) => (
+                  <li>
+                    <span class="shop-transport-check"><Icon name="check" size={14} strokeWidth={2.4} /></span>
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <a
+              href={shop.visit.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="shop-access-map-link"
+            >
+              <span>Deschide în Google Maps</span>
+              <Icon name="arrowUpRight" size={16} />
+            </a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Socials + other shop -->
+    <section class="shop-community" aria-labelledby="shop-community-title">
+      <div class="container shop-community-grid">
+        <div class="shop-socials">
+          <p class="shop-section-eyebrow">Rămâi aproape</p>
+          <h2 id="shop-community-title">Urmărește {shop.name}</h2>
+          <p class="shop-section-lead">
+            Noutăți, piese noi și povești din showroom, direct din conturile
+            oficiale ale magazinului.
+          </p>
+
+          <div class="shop-social-grid">
+            {shop.socials.map((social) => (
+              <a
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shop-social-card"
+                aria-label={`${social.label} — ${shop.name} (${social.handle})`}
+              >
+                <span class="shop-social-icon"><Icon name={social.icon} size={19} /></span>
+                <span class="shop-social-copy">
+                  <strong>{social.label}</strong>
+                  <small>{social.handle}</small>
+                </span>
+                <span class="shop-social-arrow"><Icon name="arrowUpRight" size={16} /></span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {otherShop && (
+          <aside class:list={['shop-other', `mag-theme--${otherShop.theme}`]}>
+            <p class="shop-section-eyebrow">Tot pe Bd. I.C. Brătianu</p>
+            <div class="shop-other-logo">
+              <img
+                src={otherShop.logo.src}
+                alt={otherShop.logo.alt}
+                width={otherShop.logo.width}
+                height={otherShop.logo.height}
+                loading="lazy"
+              />
+            </div>
+            <h3>Descoperă și {otherShop.name}</h3>
+            <p>{otherShop.panelLead}</p>
+            <dl class="shop-other-facts">
+              <div>
+                <dt>
+                  <Icon name="pin" size={14} />
+                  Adresă
+                </dt>
+                <dd>{otherShop.visit.addressShort}</dd>
+              </div>
+              <div>
+                <dt>
+                  <Icon name="clock" size={14} />
+                  Program
+                </dt>
+                <dd>{otherShop.visit.hoursShort}</dd>
+              </div>
+            </dl>
+            <a href={`/magazine/${otherShop.slug}`} class="mag-btn mag-btn--primary">
+              Vezi pagina magazinului
+              <Icon name="arrowRight" size={16} />
+            </a>
+          </aside>
+        )}
+      </div>
+    </section>
+
+    <!-- Disclosure + sources -->
+    <section class="shop-disclosure" aria-labelledby="shop-disclosure-title">
+      <div class="container">
+        <div class="shop-disclosure-card">
+          <div class="shop-disclosure-main">
+            <p class="shop-disclosure-pill">
+              <Icon name="info" size={14} />
+              Prezentare promoțională
+            </p>
+            <h2 id="shop-disclosure-title">Informații verificate înainte de vizită</h2>
+            <p>
+              Această pagină este o prezentare promoțională realizată de
+              Crystalica pentru {shop.name} și nu este site-ul oficial al
+              magazinului. Adresa, programul, datele de contact și descrierile
+              au fost preluate de pe sursele oficiale în {shop.verified}.
+              Programul poate varia în zilele de sărbătoare — verifică pagina
+              oficială înainte de a porni la drum.
+            </p>
+          </div>
+
+          <div class="shop-disclosure-sources">
+            <h3>Surse oficiale</h3>
+            <ul>
+              {shop.sources.map((source) => (
+                <li>
+                  <a href={source.href} target="_blank" rel="noopener noreferrer">
+                    <span>{source.label}</span>
+                    <span class="shop-source-arrow"><Icon name="arrowUpRight" size={14} /></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <nav class="shop-bottom-nav" aria-label="Navigare secțiunea Magazine">
+          <a href="/magazine" class="shop-bottom-back">
+            <span class="shop-back-icon"><Icon name="arrowRight" size={16} /></span>
+            <span>Toate magazinele</span>
+          </a>
+          {otherShop && (
+            <a href={`/magazine/${otherShop.slug}`} class="shop-bottom-next">
+              <span>
+                <small>Următorul magazin</small>
+                <strong>{otherShop.name}</strong>
+              </span>
+              <Icon name="arrowRight" size={18} />
+            </a>
+          )}
+        </nav>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .shop-page {
+    overflow-x: clip;
+  }
+
+  /* ---------- Top bar ---------- */
+
+  .shop-topbar {
+    background: var(--color-bg-elevated);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .shop-topbar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+  }
+
+  .shop-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+
+  .shop-breadcrumb a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .shop-breadcrumb a:hover {
+    color: var(--mag-accent-text);
+  }
+
+  .shop-breadcrumb-sep {
+    color: var(--color-text-light);
+  }
+
+  .shop-breadcrumb [aria-current='page'] {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .shop-topbar-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .shop-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-full);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .shop-badge--promo {
+    color: var(--mag-accent-text);
+    background: var(--mag-accent-soft);
+    border: 1px solid var(--mag-accent-border);
+  }
+
+  .shop-badge--partner {
+    color: var(--color-text-muted);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+  }
+
+  /* ---------- Hero ---------- */
+
+  .shop-hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-border);
+    background:
+      radial-gradient(ellipse 52% 78% at 8% 0%, var(--mag-hero-glow), transparent 64%),
+      radial-gradient(ellipse 42% 70% at 94% 22%, var(--mag-secondary-soft), transparent 64%),
+      var(--color-bg);
+  }
+
+  .shop-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--color-border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
+    background-size: 64px 64px;
+    opacity: 0.22;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 90%);
+    pointer-events: none;
+  }
+
+  .shop-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    align-items: center;
+    gap: clamp(2rem, 6vw, 5rem);
+    padding-top: clamp(2.25rem, 5vw, 4rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4.25rem);
+  }
+
+  .shop-hero-copy {
+    min-width: 0;
+  }
+
+  .shop-hero-brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+  }
+
+  .shop-logo-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+
+  .shop-logo-tile img {
+    width: auto;
+    max-width: 220px;
+    height: 44px;
+    object-fit: contain;
+  }
+
+  .shop-est {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.7rem;
+    color: var(--mag-accent-text);
+    background: var(--mag-accent-soft);
+    border: 1px solid var(--mag-accent-border);
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .shop-kicker {
+    margin: 0 0 var(--space-3);
+    color: var(--mag-accent-text);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.55;
+    text-transform: uppercase;
+  }
+
+  .shop-hero h1 {
+    margin: 0 0 var(--space-4);
+    font-size: clamp(2.7rem, 5.8vw, 4.85rem);
+    font-weight: 500;
+    line-height: 1.01;
+    letter-spacing: -0.035em;
+  }
+
+  .shop-tagline {
+    max-width: 54ch;
+    margin: 0 0 var(--space-6);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    line-height: 1.64;
+  }
+
+  .shop-hero-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0 0 var(--space-6);
+  }
+
+  .shop-hero-facts > div {
+    min-width: 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .shop-hero-facts dt {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 4px;
+    color: var(--color-text-light);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .shop-fact-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--mag-accent-text);
+  }
+
+  .shop-hero-facts dd {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .shop-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .shop-hero-visual {
+    position: relative;
+    min-width: 0;
+    padding: 0 0 var(--space-8) var(--space-4);
+  }
+
+  .shop-hero-glow {
+    position: absolute;
+    inset: 7% -5% 0 7%;
+    border-radius: 42% 58% 55% 45% / 50% 45% 55% 50%;
+    background: linear-gradient(140deg, var(--mag-accent-soft), transparent 55%, var(--mag-secondary-soft));
+    filter: blur(10px);
+    transform: rotate(-3deg);
+    pointer-events: none;
+  }
+
+  .shop-hero-figure {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    aspect-ratio: 5 / 4;
+    background: #141414;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-xl);
+  }
+
+  .shop-hero-figure::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+  }
+
+  .shop-hero-figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .shop-hero-card {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    max-width: min(350px, 90%);
+    padding: var(--space-4);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .shop-hero-card-icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: var(--mag-accent-text);
+    background: var(--mag-accent-soft);
+    border-radius: var(--radius-lg);
+  }
+
+  .shop-hero-card-label {
+    margin: 0 0 2px;
+    color: var(--color-text-light);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .shop-hero-card-title {
+    margin: 0 0 4px;
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .shop-hero-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--mag-accent-text);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .shop-hero-card-link:hover {
+    color: var(--mag-accent-text);
+    opacity: 0.8;
+  }
+
+  /* ---------- Quick facts bar ---------- */
+
+  .shop-quickbar {
+    background: var(--color-bg-elevated);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .shop-quickbar-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .shop-quick-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-4);
+    color: var(--color-text);
+    text-decoration: none;
+    border-right: 1px solid var(--color-border);
+    transition: background var(--transition-fast);
+  }
+
+  .shop-quick-item:last-child {
+    border-right: 0;
+  }
+
+  a.shop-quick-item:hover {
+    color: var(--color-text);
+    background: var(--color-bg-hover);
+    opacity: 1;
+  }
+
+  .shop-quick-icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: var(--mag-accent-text);
+    background: var(--mag-accent-soft);
+    border-radius: var(--radius-lg);
+  }
+
+  .shop-quick-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .shop-quick-copy small {
+    color: var(--color-text-light);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .shop-quick-copy strong {
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- Shared section typography ---------- */
+
+  .shop-section-eyebrow {
+    margin: 0 0 var(--space-2);
+    color: var(--mag-accent-text);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  .shop-story h2,
+  .shop-section-head h2,
+  .shop-community h2 {
+    margin: 0 0 var(--space-4);
+    font-size: clamp(1.95rem, 4vw, 2.85rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+
+  .shop-section-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-bottom: clamp(1.5rem, 3.5vw, 2.25rem);
+  }
+
+  .shop-section-head h2 {
+    margin-bottom: 0;
+  }
+
+  .shop-section-lead {
+    max-width: 58ch;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+  }
+
+  /* ---------- Story + gallery ---------- */
+
+  .shop-story {
+    padding: clamp(2.75rem, 6vw, 4.75rem) 0;
+    background: var(--color-bg);
+  }
+
+  .shop-story-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4.25rem);
+  }
+
+  .shop-story-copy {
+    min-width: 0;
+  }
+
+  .shop-story-text p {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+  }
+
+  .shop-story-text p:last-child {
+    margin-bottom: 0;
+  }
+
+  .shop-highlights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shop-highlight {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-4);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+  }
+
+  .shop-highlight-icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--mag-accent-text);
+    background: var(--mag-accent-soft);
+    border-radius: var(--radius-md);
+  }
+
+  .shop-highlight h3 {
+    margin: 0 0 3px;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  .shop-highlight p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.55;
+  }
+
+  .shop-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .shop-gallery-main,
+  .shop-gallery-item {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    background: #111;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-md);
+  }
+
+  .shop-gallery-main {
+    aspect-ratio: 16 / 10;
+  }
+
+  .shop-gallery-item {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-xl);
+  }
+
+  .shop-gallery-main img,
+  .shop-gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 500ms ease;
+  }
+
+  .shop-gallery-main:hover img,
+  .shop-gallery-item:hover img {
+    transform: scale(1.03);
+  }
+
+  .shop-gallery-main::after,
+  .shop-gallery-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0) 50%);
+    pointer-events: none;
+  }
+
+  .shop-gallery-main figcaption,
+  .shop-gallery-item figcaption {
+    position: absolute;
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: var(--space-3);
+    z-index: 1;
+    color: #fff;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1.45;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  }
+
+  .shop-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .shop-gallery-credit {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    color: var(--color-text-light);
+    font-size: 0.68rem;
+    line-height: 1.5;
+  }
+
+  .shop-gallery-credit-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-top: 2px;
+  }
+
+  /* ---------- Offer / categories ---------- */
+
+  .shop-offer {
+    padding: clamp(2.5rem, 5vw, 4.25rem) 0;
+    background:
+      radial-gradient(ellipse 58% 85% at 100% 0%, var(--mag-accent-soft), transparent 66%),
+      var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .shop-categories {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .shop-category {
+    position: relative;
+    min-width: 0;
+    padding: var(--space-5);
+    overflow: hidden;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xs);
+    transition:
+      transform var(--transition-base),
+      border-color var(--transition-base),
+      box-shadow var(--transition-base);
+  }
+
+  .shop-category::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--mag-accent), var(--mag-secondary));
+    opacity: 0.75;
+  }
+
+  .shop-category:hover {
+    transform: translateY(-2px);
+    border-color: var(--mag-accent-border);
+    box-shadow: var(--shadow-md);
+  }
+
+  .shop-category-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: var(--space-4);
+    color: var(--mag-accent-text);
+    background: var(--mag-accent-soft);
+    border-radius: var(--radius-lg);
+  }
+
+  .shop-category h3 {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  .shop-category p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .shop-offer-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+  }
+
+  .shop-offer-cta p {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    max-width: 64ch;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+
+  .shop-offer-cta-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: var(--mag-accent-text);
+  }
+
+  /* ---------- Visit ---------- */
+
+  .shop-visit {
+    padding: clamp(2.75rem, 6vw, 4.5rem) 0;
+    background: var(--color-bg);
+    scroll-margin-top: 72px;
+  }
+
+  .shop-visit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    align-items: start;
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .shop-visit-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .shop-visit-card {
+    padding: var(--space-4);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+  }
+
+  .shop-visit-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .shop-visit-icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    color: var(--mag-accent-text);
+    background: var(--mag-accent-soft);
+    border-radius: var(--radius-lg);
+  }
+
+  .shop-visit-row > div {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .shop-visit-label {
+    margin: 0 0 4px;
+    color: var(--color-text-light);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .shop-visit-card h3 {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .shop-visit-text {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+
+  .shop-visit-text:last-child {
+    margin-bottom: 0;
+  }
+
+  .shop-second-location {
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.55;
+    background: var(--color-bg);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-lg);
+  }
+
+  .shop-second-location p {
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .shop-second-location .shop-second-title {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 3px;
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  .shop-second-location strong {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .shop-hours {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 var(--space-3);
+  }
+
+  .shop-hours > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px var(--space-4);
+    padding: 7px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .shop-hours > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .shop-hours dt {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.45;
+  }
+
+  .shop-hours dd {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    line-height: 1.45;
+    white-space: nowrap;
+  }
+
+  .shop-visit-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    padding: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.55;
+    background: var(--mag-accent-soft);
+    border: 1px solid var(--mag-accent-border);
+    border-radius: var(--radius-md);
+  }
+
+  .shop-visit-note-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: var(--mag-accent-text);
+  }
+
+  .shop-contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .shop-contact-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 5px 0;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.45;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .shop-contact-links a:hover {
+    color: var(--mag-accent-text);
+  }
+
+  .shop-contact-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--mag-accent-text);
+  }
+
+  .shop-visit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .shop-access {
+    position: sticky;
+    top: 76px;
+    min-width: 0;
+    overflow: hidden;
+    background: linear-gradient(155deg, var(--color-bg-elevated) 0%, var(--color-bg) 100%);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-md);
+  }
+
+  .shop-access-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: radial-gradient(ellipse 70% 120% at 100% 0%, var(--mag-accent-soft), transparent 70%);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .shop-access-head > div {
+    min-width: 0;
+  }
+
+  .shop-access-head h3 {
+    max-width: 22ch;
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .shop-access-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0.25rem 0.55rem;
+    color: var(--mag-accent-text);
+    font-size: 0.64rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    background: var(--mag-accent-soft);
+    border: 1px solid var(--mag-accent-border);
+    border-radius: var(--radius-full);
+  }
+
+  .shop-route {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: var(--space-4) var(--space-5) 0;
+  }
+
+  .shop-route::before {
+    content: '';
+    position: absolute;
+    top: 34px;
+    bottom: 34px;
+    left: 17px;
+    width: 2px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--mag-accent-border) 0 5px,
+      transparent 5px 10px
+    );
+  }
+
+  .shop-route-stop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    color: var(--color-text);
+    text-decoration: none;
+    border-radius: var(--radius-lg);
+  }
+
+  .shop-route-stop.is-current {
+    background: var(--mag-accent-soft);
+    border: 1px solid var(--mag-accent-border);
+  }
+
+  .shop-route-stop.is-other {
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    transition:
+      border-color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .shop-route-stop.is-other:hover {
+    color: var(--color-text);
+    border-color: var(--mag-accent-border);
+    opacity: 1;
+    transform: translateX(2px);
+  }
+
+  .shop-route-dot {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    color: var(--mag-accent-text);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--mag-accent-border);
+    border-radius: 50%;
+  }
+
+  .shop-route-stop.is-current .shop-route-dot {
+    color: #fff;
+    background: var(--mag-btn-bg);
+    border-color: var(--mag-btn-bg);
+  }
+
+  .shop-route-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .shop-route-eyebrow {
+    color: var(--color-text-light);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.35;
+    text-transform: uppercase;
+  }
+
+  .shop-route-body strong {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .shop-route-body > span:last-child {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+
+  .shop-route-arrow {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--color-text-light);
+  }
+
+  .shop-route-caption {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: var(--space-3) var(--space-5) 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.55;
+  }
+
+  .shop-route-caption-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: var(--mag-accent-text);
+  }
+
+  .shop-transport {
+    margin: var(--space-4) var(--space-5) 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .shop-transport h4 {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .shop-transport ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shop-transport li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .shop-transport-check {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: var(--mag-accent-text);
+  }
+
+  .shop-access-map-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    color: var(--mag-accent-text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--color-bg-elevated);
+    border-top: 1px solid var(--color-border);
+    transition: background var(--transition-fast);
+  }
+
+  .shop-access-map-link:hover {
+    color: var(--mag-accent-text);
+    background: var(--mag-accent-soft);
+    opacity: 1;
+  }
+
+  /* ---------- Community + other shop ---------- */
+
+  .shop-community {
+    padding: clamp(2.5rem, 5vw, 4.25rem) 0;
+    background:
+      radial-gradient(ellipse 55% 90% at 0% 50%, var(--mag-accent-soft), transparent 64%),
+      var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .shop-community-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: start;
+    gap: clamp(1.5rem, 4vw, 3.25rem);
+  }
+
+  .shop-socials {
+    min-width: 0;
+  }
+
+  .shop-socials .shop-section-lead {
+    margin-bottom: var(--space-5);
+  }
+
+  .shop-social-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .shop-social-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-3);
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .shop-social-card:hover {
+    color: var(--color-text);
+    border-color: var(--mag-accent-border);
+    box-shadow: var(--shadow-sm);
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+
+  .shop-social-icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    color: var(--mag-accent-text);
+    background: var(--mag-accent-soft);
+    border-radius: var(--radius-lg);
+  }
+
+  .shop-social-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .shop-social-copy strong {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .shop-social-copy small {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shop-social-arrow {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--color-text-light);
+  }
+
+  .shop-other {
+    position: relative;
+    min-width: 0;
+    padding: var(--space-5);
+    overflow: hidden;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-md);
+  }
+
+  .shop-other::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--mag-accent), var(--mag-secondary));
+  }
+
+  .shop-other-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-4);
+    padding: 6px 10px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: var(--radius-lg);
+  }
+
+  .shop-other-logo img {
+    width: auto;
+    max-width: 205px;
+    height: 40px;
+    object-fit: contain;
+  }
+
+  .shop-other h3 {
+    margin: 0 0 var(--space-3);
+    font-size: clamp(1.5rem, 2.6vw, 1.95rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  .shop-other > p:not(.shop-section-eyebrow) {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.65;
+  }
+
+  .shop-other-facts {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .shop-other-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .shop-other-facts dt {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-text-light);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .shop-other-facts dd {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .shop-other .mag-btn {
+    width: 100%;
+  }
+
+  /* ---------- Disclosure ---------- */
+
+  .shop-disclosure {
+    padding: clamp(2rem, 4vw, 3.25rem) 0 clamp(2.5rem, 5vw, 4rem);
+    background: var(--color-bg);
+  }
+
+  .shop-disclosure-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+  }
+
+  .shop-disclosure-main {
+    min-width: 0;
+  }
+
+  .shop-disclosure-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0 0 var(--space-3);
+    padding: 0.25rem 0.6rem;
+    color: var(--mag-accent-text);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    background: var(--mag-accent-soft);
+    border: 1px solid var(--mag-accent-border);
+    border-radius: var(--radius-full);
+  }
+
+  .shop-disclosure-main h2 {
+    margin: 0 0 var(--space-3);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .shop-disclosure-main > p:last-child {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+  }
+
+  .shop-disclosure-sources {
+    min-width: 0;
+    padding-left: clamp(0px, 2vw, 1.5rem);
+    border-left: 1px solid var(--color-border);
+  }
+
+  .shop-disclosure-sources h3 {
+    margin: 0 0 var(--space-3);
+    color: var(--color-text-light);
+    font-family: var(--font-body);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .shop-disclosure-sources ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shop-disclosure-sources a {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.45;
+    text-decoration: none;
+  }
+
+  .shop-disclosure-sources a:hover {
+    color: var(--mag-accent-text);
+  }
+
+  .shop-source-arrow {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: var(--color-text-light);
+  }
+
+  .shop-bottom-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+  }
+
+  .shop-bottom-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .shop-bottom-back:hover {
+    color: var(--mag-accent-text);
+  }
+
+  .shop-back-icon {
+    display: inline-flex;
+    transform: rotate(180deg);
+  }
+
+  .shop-bottom-next {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    transition:
+      border-color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .shop-bottom-next:hover {
+    color: var(--color-text);
+    border-color: var(--mag-accent-border);
+    opacity: 1;
+    transform: translateX(2px);
+  }
+
+  .shop-bottom-next > span {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .shop-bottom-next small {
+    color: var(--color-text-light);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .shop-bottom-next strong {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* ---------- Responsive ---------- */
+
+  @media (min-width: 860px) {
+    .shop-section-head--split {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-8);
+    }
+
+    .shop-section-head--split > div {
+      flex: 0 1 auto;
+    }
+
+    .shop-section-head--split .shop-section-lead {
+      flex: 0 1 44ch;
+      max-width: 44ch;
+    }
+  }
+
+  @media (max-width: 1040px) {
+    .shop-quickbar-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shop-quick-item {
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .shop-quick-item:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .shop-quick-item:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+
+    .shop-categories {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 960px) {
+    .shop-hero-inner,
+    .shop-story-grid,
+    .shop-visit-grid,
+    .shop-community-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .shop-hero-visual {
+      max-width: 640px;
+      padding-left: 0;
+    }
+
+    .shop-access {
+      position: static;
+    }
+
+    .shop-other {
+      max-width: 640px;
+    }
+
+    .shop-disclosure-card {
+      grid-template-columns: 1fr;
+    }
+
+    .shop-disclosure-sources {
+      padding-top: var(--space-4);
+      padding-left: 0;
+      border-top: 1px solid var(--color-border);
+      border-left: 0;
+    }
+
+    .shop-highlights {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .shop-hero h1 {
+      font-size: clamp(2.35rem, 12vw, 3.4rem);
+    }
+
+    .shop-tagline {
+      font-size: var(--text-base);
+    }
+
+    .shop-hero-facts {
+      grid-template-columns: 1fr;
+    }
+
+    .shop-logo-tile img {
+      max-width: 190px;
+      height: 38px;
+    }
+
+    .shop-highlights {
+      grid-template-columns: 1fr;
+    }
+
+    .shop-lead,
+    .shop-section-lead {
+      font-size: var(--text-sm);
+    }
+
+    .shop-access-head {
+      padding: var(--space-4);
+    }
+
+    .shop-route {
+      margin: var(--space-4) var(--space-4) 0;
+    }
+
+    .shop-route-caption {
+      margin: var(--space-3) var(--space-4) 0;
+    }
+
+    .shop-transport {
+      margin: var(--space-4) var(--space-4) 0;
+    }
+
+    .shop-access-map-link {
+      padding: var(--space-4);
+    }
+
+    .shop-disclosure-sources {
+      padding-top: var(--space-4);
+      padding-left: 0;
+      border-top: 1px solid var(--color-border);
+      border-left: 0;
+    }
+
+    .shop-other {
+      padding: var(--space-4);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .shop-quickbar-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .shop-quick-item {
+      border-right: 0;
+      border-bottom: 1px solid var(--color-border);
+      padding: var(--space-3) 0;
+    }
+
+    .shop-quick-item:nth-last-child(-n + 2) {
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .shop-quick-item:last-child {
+      border-bottom: 0;
+    }
+
+    .shop-categories,
+    .shop-social-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .shop-hero-actions,
+    .shop-visit-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .shop-hero-actions .mag-btn,
+    .shop-visit-actions .mag-btn,
+    .shop-offer-cta .mag-btn {
+      width: 100%;
+    }
+
+    .shop-offer-cta {
+      align-items: stretch;
+    }
+
+    .shop-gallery-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .shop-gallery-item {
+      aspect-ratio: 4 / 3;
+    }
+
+    .shop-hero-card {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      max-width: none;
+      margin: -28px var(--space-3) 0;
+    }
+
+    .shop-hero-visual {
+      padding-bottom: 0;
+    }
+
+    .shop-hours > div {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .shop-bottom-nav {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .shop-bottom-next {
+      justify-content: space-between;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .shop-topbar-inner {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .shop-badge {
+      font-size: 0.6rem;
+    }
+
+    .shop-hero-card {
+      margin-right: 0;
+      margin-left: 0;
+      padding: var(--space-3);
+    }
+
+    .shop-hero-card-title {
+      font-size: var(--text-lg);
+    }
+
+    .shop-gallery-main figcaption,
+    .shop-gallery-item figcaption {
+      left: var(--space-3);
+      right: var(--space-3);
+      bottom: var(--space-2);
+      font-size: 0.68rem;
+    }
+
+    .shop-access-tag {
+      white-space: normal;
+    }
+
+    .shop-bottom-next {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shop-category:hover,
+    .shop-social-card:hover,
+    .shop-bottom-next:hover,
+    .shop-route-stop.is-other:hover {
+      transform: none;
+    }
+
+    .shop-gallery-main:hover img,
+    .shop-gallery-item:hover img {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,1170 @@
+---
+// src/pages/magazine/index.astro
+// Magazine landing page: promotional panels for Bucharest crystal shops.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/magazine/Icon.astro';
+import { magazineShops } from '../../data/magazine';
+---
+
+<BaseLayout
+  title="Magazine — magazine de cristale din București"
+  description="Ghidul magazinelor de cristale din București: StoneMania și Universul Cristalelor, cu adrese, program, povești și informații utile înainte de vizită."
+  canonical="/magazine"
+  ogImage="/images/magazine/stonemania-showroom.webp"
+>
+  <div class="magazine-page">
+    <section class="magazine-hero" aria-labelledby="magazine-title">
+      <div class="container magazine-hero-grid">
+        <div class="magazine-hero-copy">
+          <p class="magazine-eyebrow">
+            <span class="magazine-eyebrow-pill">
+              <Icon name="sparkles" size={13} />
+              Ghid promotional
+            </span>
+            <span>București · actualizat decembrie 2026</span>
+          </p>
+          <h1 id="magazine-title">
+            Magazine de cristale
+            <em>din București</em>
+          </h1>
+          <p class="magazine-hero-lead">
+            Două showroom-uri de referință de pe Bd. I.C. Brătianu, alese pentru
+            minerale, bijuterii și piese de colecție. Aici găsești poveștile lor,
+            programul, adresele și tot ce trebuie să știi înainte de vizită.
+          </p>
+          <div class="magazine-hero-actions">
+            <a href="#magazine-shops" class="mag-btn mag-btn--primary">
+              Descoperă cele două magazine
+              <Icon name="arrowRight" size={17} />
+            </a>
+            <span class="magazine-hero-note">
+              <Icon name="shieldCheck" size={15} />
+              Informații verificate pe site-urile oficiale
+            </span>
+          </div>
+        </div>
+
+        <aside class="route-preview" aria-label="Ambele magazine sunt pe Bd. I.C. Brătianu">
+          <p class="route-preview-eyebrow">
+            <Icon name="route" size={15} />
+            Pe același bulevard
+          </p>
+          <div class="route-preview-stops">
+            <a href="/magazine/universul-cristalelor" class="route-stop">
+              <span class="route-stop-num">01</span>
+              <span class="route-stop-copy">
+                <strong>Universul Cristalelor</strong>
+                <small>Bd. I.C. Brătianu 5 · Piața Sf. Gheorghe</small>
+              </span>
+              <Icon name="arrowRight" size={16} />
+            </a>
+            <a href="/magazine/stonemania" class="route-stop">
+              <span class="route-stop-num">02</span>
+              <span class="route-stop-copy">
+                <strong>StoneMania</strong>
+                <small>Bd. I.C. Brătianu 12 · Sector 3</small>
+              </span>
+              <Icon name="arrowRight" size={16} />
+            </a>
+          </div>
+          <p class="route-preview-note">
+            Două opriri aflate la câteva minute de mers pe jos, în zona centrală
+            a Bucureștiului.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="magazine-shops" class="magazine-shops" aria-labelledby="magazine-shops-title">
+      <div class="container">
+        <div class="magazine-section-head">
+          <div>
+            <p class="magazine-section-eyebrow">Selecția Crystalica</p>
+            <h2 id="magazine-shops-title">Două magazine, două selecții</h2>
+          </div>
+          <p>
+            Ambele se află pe Bd. I.C. Brătianu și au fost alese pentru varietatea
+            pieselor, experiența echipelor și accesul ușor din centrul orașului.
+          </p>
+        </div>
+
+        <div class="magazine-panels">
+          {magazineShops.map((shop, index) => (
+            <article
+              class:list={[
+                'mag-panel',
+                `mag-theme--${shop.theme}`,
+                { 'mag-panel--reverse': index % 2 === 1 },
+              ]}
+              data-shop={shop.slug}
+            >
+              <div class="mag-panel-visual">
+                <img
+                  src={shop.heroImage.src}
+                  alt={shop.heroImage.alt}
+                  width={shop.heroImage.width}
+                  height={shop.heroImage.height}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+                <span class="mag-panel-location">
+                  <Icon name="pin" size={15} />
+                  {shop.visit.addressShort} · Sector 3
+                </span>
+                <span class="mag-panel-index" aria-hidden="true">0{index + 1}</span>
+              </div>
+
+              <div class="mag-panel-body">
+                <div class="mag-panel-meta">
+                  <span class="mag-panel-kicker">{shop.kicker}</span>
+                  <span class="mag-panel-est">{shop.established}</span>
+                </div>
+
+                <div class="mag-panel-brand">
+                  <div class="mag-logo-tile">
+                    <img
+                      src={shop.logo.src}
+                      alt={shop.logo.alt}
+                      width={shop.logo.width}
+                      height={shop.logo.height}
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3>{shop.name}</h3>
+                </div>
+
+                <p class="mag-panel-lead">{shop.panelLead}</p>
+
+                <ul class="mag-panel-points">
+                  {shop.panelPoints.map((point) => (
+                    <li>
+                      <Icon name="check" size={15} strokeWidth={2.4} />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <dl class="mag-panel-facts">
+                  <div>
+                    <dt>
+                      <Icon name="pin" size={15} />
+                      Adresă
+                    </dt>
+                    <dd>{shop.visit.address}</dd>
+                  </div>
+                  <div>
+                    <dt>
+                      <Icon name="clock" size={15} />
+                      Program
+                    </dt>
+                    <dd>{shop.visit.hoursShort}</dd>
+                  </div>
+                </dl>
+
+                <div class="mag-panel-actions">
+                  <a href={`/magazine/${shop.slug}`} class="mag-btn mag-btn--primary">
+                    Vezi pagina magazinului
+                    <Icon name="arrowRight" size={17} />
+                  </a>
+                  <a
+                    href={shop.visit.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mag-btn mag-btn--outline"
+                  >
+                    Site oficial
+                    <Icon name="arrowUpRight" size={16} />
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="magazine-route" aria-labelledby="magazine-route-title">
+      <div class="container">
+        <div class="magazine-route-card">
+          <div class="magazine-route-copy">
+            <p class="magazine-section-eyebrow">Traseu de o zi</p>
+            <h2 id="magazine-route-title">Două opriri, un singur bulevard</h2>
+            <p>
+              Ambele magazine sunt pe Bd. I.C. Brătianu, între Piața Sf. Gheorghe
+              și zona Piața Universității. Le poți vizita în aceeași plimbare,
+              cu o pauză de cafea între ele.
+            </p>
+            <p class="magazine-route-tip">
+              <Icon name="info" size={15} />
+              Sâmbăta ambele sunt deschise: Universul Cristalelor între 11:00 și
+              17:00, StoneMania între 10:00 și 18:00.
+            </p>
+          </div>
+
+          <ol class="magazine-route-stops">
+            <li>
+              <span class="route-num">01</span>
+              <div class="route-stop-body">
+                <a href="/magazine/universul-cristalelor">Universul Cristalelor</a>
+                <p>Bd. I.C. Brătianu 5 · Piața Sf. Gheorghe</p>
+                <span class="route-hours">
+                  <Icon name="clock" size={13} />
+                  L–V 10–19 · S 11–17 · D închis
+                </span>
+              </div>
+              <a
+                href="/magazine/universul-cristalelor"
+                class="route-arrow"
+                aria-label="Pagina Universul Cristalelor"
+              >
+                <Icon name="arrowRight" size={17} />
+              </a>
+            </li>
+            <li>
+              <span class="route-num">02</span>
+              <div class="route-stop-body">
+                <a href="/magazine/stonemania">StoneMania</a>
+                <p>Bd. I.C. Brătianu 12 · Sector 3</p>
+                <span class="route-hours">
+                  <Icon name="clock" size={13} />
+                  L–V 09–20 · S–D 10–18
+                </span>
+              </div>
+              <a
+                href="/magazine/stonemania"
+                class="route-arrow"
+                aria-label="Pagina StoneMania"
+              >
+                <Icon name="arrowRight" size={17} />
+              </a>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="magazine-disclosure" aria-label="Despre acest ghid">
+      <div class="container">
+        <div class="magazine-disclosure-card">
+          <div class="magazine-disclosure-icon" aria-hidden="true">
+            <Icon name="info" size={19} />
+          </div>
+          <div class="magazine-disclosure-copy">
+            <h2>Despre acest ghid</h2>
+            <p>
+              Magazinele sunt prezentate în cadrul unei secțiuni promoționale
+              Crystalica. Informațiile de adresă, program și contact au fost
+              preluate de pe site-urile oficiale în decembrie 2026. Programul
+              poate varia în zilele de sărbătoare — verifică întotdeauna pagina
+              oficială înainte de vizită.
+            </p>
+          </div>
+          <div class="magazine-disclosure-links">
+            <a href="https://www.stonemania.ro/" target="_blank" rel="noopener noreferrer">
+              stonemania.ro
+              <Icon name="arrowUpRight" size={14} />
+            </a>
+            <a href="https://universulcristalelor.ro/" target="_blank" rel="noopener noreferrer">
+              universulcristalelor.ro
+              <Icon name="arrowUpRight" size={14} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .magazine-page {
+    overflow-x: clip;
+  }
+
+  /* ---------- Hero ---------- */
+
+  .magazine-hero {
+    position: relative;
+    padding: clamp(2.75rem, 6vw, 4.75rem) 0 clamp(2.5rem, 5vw, 4rem);
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-border);
+    background:
+      radial-gradient(ellipse 55% 75% at 12% 0%, rgba(61, 155, 145, 0.13), transparent 62%),
+      radial-gradient(ellipse 45% 70% at 88% 15%, rgba(139, 111, 212, 0.13), transparent 62%),
+      var(--color-bg);
+  }
+
+  .magazine-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--color-border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
+    background-size: 64px 64px;
+    opacity: 0.24;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 88%);
+    pointer-events: none;
+  }
+
+  .magazine-hero::after {
+    content: '';
+    position: absolute;
+    top: -140px;
+    right: -100px;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201, 162, 39, 0.14), transparent 68%);
+    pointer-events: none;
+  }
+
+  .magazine-hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+
+  .magazine-hero-copy {
+    min-width: 0;
+  }
+
+  .magazine-eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .magazine-eyebrow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0.28rem 0.65rem;
+    color: var(--color-crystal-teal-dark);
+    background: rgba(61, 155, 145, 0.1);
+    border: 1px solid rgba(61, 155, 145, 0.24);
+    border-radius: var(--radius-full);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .magazine-hero h1 {
+    margin: 0 0 var(--space-5);
+    font-size: clamp(2.5rem, 6.2vw, 4.8rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .magazine-hero h1 em {
+    display: block;
+    margin-top: 0.22em;
+    color: var(--color-text-muted);
+    font-size: 0.72em;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+  }
+
+  .magazine-hero-lead {
+    max-width: 61ch;
+    margin: 0 0 var(--space-6);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    line-height: var(--leading-relaxed);
+  }
+
+  .magazine-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .magazine-hero-note {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-text-light);
+    font-size: var(--text-xs);
+  }
+
+  /* ---------- Route preview card ---------- */
+
+  .route-preview {
+    position: relative;
+    min-width: 0;
+    padding: var(--space-6);
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--color-bg-elevated) 0%, var(--color-bg) 100%);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .route-preview::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-crystal-teal), var(--color-crystal-amethyst), var(--color-crystal-golden));
+  }
+
+  .route-preview-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .route-preview-stops {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .route-preview-stops::before {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 32px;
+    bottom: 32px;
+    width: 1px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--color-border-strong) 0 4px,
+      transparent 4px 8px
+    );
+  }
+
+  .route-stop {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .route-stop:hover {
+    color: var(--color-text);
+    opacity: 1;
+  }
+
+  .route-stop-num {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    color: var(--color-crystal-teal-dark);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 50%;
+    font-family: var(--font-heading);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    transition: border-color var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .route-stop:hover .route-stop-num {
+    border-color: var(--color-crystal-teal);
+    transform: scale(1.06);
+  }
+
+  .route-stop-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .route-stop-copy strong {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .route-stop-copy small {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+
+  .route-stop > svg {
+    color: var(--color-text-light);
+    transition: transform var(--transition-fast), color var(--transition-fast);
+  }
+
+  .route-stop:hover > svg {
+    color: var(--color-crystal-teal);
+    transform: translateX(3px);
+  }
+
+  .route-preview-note {
+    margin: var(--space-4) 0 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-relaxed);
+  }
+
+  /* ---------- Shop panels ---------- */
+
+  .magazine-shops {
+    padding: clamp(2.75rem, 6vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem);
+    background: var(--color-bg);
+  }
+
+  .magazine-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+    margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .magazine-section-head > p {
+    max-width: 48ch;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+  }
+
+  .magazine-section-eyebrow {
+    margin: 0 0 var(--space-2);
+    color: var(--color-crystal-teal);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .magazine-section-head h2,
+  .magazine-route-copy h2 {
+    margin: 0;
+    font-size: clamp(1.9rem, 4vw, 2.7rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+  }
+
+  .magazine-panels {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 4vw, 2.4rem);
+  }
+
+  .mag-panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.97fr) minmax(0, 1.03fr);
+    overflow: hidden;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-md);
+  }
+
+  .mag-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 3;
+    width: 4px;
+    background: linear-gradient(180deg, var(--mag-accent), var(--mag-secondary));
+  }
+
+  .mag-panel--reverse .mag-panel-visual {
+    order: 2;
+  }
+
+  .mag-panel-visual {
+    position: relative;
+    min-width: 0;
+    min-height: 380px;
+    overflow: hidden;
+    background: #161616;
+  }
+
+  .mag-panel-visual img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 600ms ease;
+  }
+
+  .mag-panel:hover .mag-panel-visual img {
+    transform: scale(1.035);
+  }
+
+  .mag-panel-visual::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0%, transparent 35%),
+      linear-gradient(0deg, rgba(0, 0, 0, 0.72) 0%, transparent 42%);
+    pointer-events: none;
+  }
+
+  .mag-panel-location {
+    position: absolute;
+    left: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    max-width: calc(100% - var(--space-8));
+    padding: 0.38rem 0.7rem;
+    color: #fff;
+    background: rgba(9, 9, 11, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-full);
+    backdrop-filter: blur(8px);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .mag-panel-index {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    z-index: 1;
+    color: rgba(255, 255, 255, 0.86);
+    font-family: var(--font-heading);
+    font-size: 2.4rem;
+    font-weight: 500;
+    line-height: 1;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  .mag-panel-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(1.4rem, 4vw, 2.7rem);
+  }
+
+  .mag-panel-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .mag-panel-kicker {
+    color: var(--mag-accent-text);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    line-height: 1.45;
+    text-transform: uppercase;
+  }
+
+  .mag-panel-est {
+    flex-shrink: 0;
+    padding: 0.18rem 0.55rem;
+    color: var(--color-text-muted);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .mag-panel-brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin: var(--space-4) 0 var(--space-3);
+  }
+
+  .mag-logo-tile {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+  }
+
+  .mag-logo-tile img {
+    width: auto;
+    max-width: 175px;
+    height: 38px;
+    object-fit: contain;
+  }
+
+  .mag-panel-brand h3 {
+    margin: 0;
+    font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .mag-panel-lead {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+  }
+
+  .mag-panel-points {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .mag-panel-points li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .mag-panel-points svg {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    color: var(--mag-accent-text);
+  }
+
+  .mag-panel-facts {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-5);
+    padding: var(--space-4);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .mag-panel-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .mag-panel-facts dt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-text-light);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .mag-panel-facts dd {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .mag-panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: auto;
+  }
+
+  /* ---------- Route section ---------- */
+
+  .magazine-route {
+    padding: var(--space-4) 0 clamp(2.5rem, 5vw, 4rem);
+    background: var(--color-bg);
+  }
+
+  .magazine-route-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(1.5rem, 5vw, 4rem);
+    align-items: center;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background:
+      radial-gradient(ellipse 55% 80% at 100% 0%, rgba(61, 155, 145, 0.08), transparent 64%),
+      linear-gradient(140deg, var(--color-bg-elevated) 0%, var(--color-bg-hover) 100%);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .magazine-route-copy {
+    min-width: 0;
+  }
+
+  .magazine-route-copy > p {
+    max-width: 50ch;
+    margin: var(--space-4) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+  }
+
+  .magazine-route-copy .magazine-route-tip {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-text);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm);
+  }
+
+  .magazine-route-tip svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: var(--color-crystal-teal);
+  }
+
+  .magazine-route-stops {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .magazine-route-stops li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  }
+
+  .magazine-route-stops li:hover {
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .route-num {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: var(--color-crystal-teal-dark);
+    background: rgba(61, 155, 145, 0.09);
+    border-radius: var(--radius-lg);
+    font-family: var(--font-heading);
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+
+  .route-stop-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .route-stop-body a {
+    display: inline-block;
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  .route-stop-body a:hover {
+    color: var(--color-crystal-teal-dark);
+  }
+
+  .route-stop-body p {
+    margin: 2px 0 var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+
+  .route-hours {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-text-light);
+    font-size: 0.68rem;
+    line-height: 1.4;
+  }
+
+  .route-hours svg {
+    flex: 0 0 auto;
+  }
+
+  .route-arrow {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    color: var(--color-text-muted);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    transition: color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .route-arrow:hover {
+    color: var(--color-crystal-teal-dark);
+    border-color: var(--color-crystal-teal);
+    transform: translateX(2px);
+  }
+
+  /* ---------- Disclosure ---------- */
+
+  .magazine-disclosure {
+    padding: 0 0 clamp(2.5rem, 5vw, 4rem);
+    background: var(--color-bg);
+  }
+
+  .magazine-disclosure-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+  }
+
+  .magazine-disclosure-icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: var(--color-crystal-teal);
+    background: rgba(61, 155, 145, 0.09);
+    border-radius: var(--radius-lg);
+  }
+
+  .magazine-disclosure-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .magazine-disclosure-copy h2 {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .magazine-disclosure-copy p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-relaxed);
+  }
+
+  .magazine-disclosure-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    flex-shrink: 0;
+  }
+
+  .magazine-disclosure-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .magazine-disclosure-links a:hover {
+    color: var(--color-crystal-teal-dark);
+  }
+
+  /* ---------- Responsive ---------- */
+
+  @media (min-width: 1180px) {
+    .mag-panel-facts {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 980px) {
+    .magazine-hero-grid,
+    .magazine-route-card {
+      grid-template-columns: 1fr;
+    }
+
+    .route-preview {
+      max-width: 560px;
+    }
+
+    .magazine-section-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+
+    .mag-panel {
+      grid-template-columns: 1fr;
+    }
+
+    .mag-panel--reverse .mag-panel-visual {
+      order: 0;
+    }
+
+    .mag-panel-visual {
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+    }
+
+    .mag-panel::before {
+      inset: 0 0 auto 0;
+      width: auto;
+      height: 4px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .magazine-disclosure-card {
+      flex-wrap: wrap;
+    }
+
+    .magazine-disclosure-links {
+      width: 100%;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+      padding-left: calc(36px + var(--space-4));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .magazine-hero {
+      padding-top: var(--space-12);
+    }
+
+    .magazine-hero h1 {
+      font-size: clamp(2.15rem, 11vw, 3rem);
+    }
+
+    .magazine-hero-lead {
+      font-size: var(--text-base);
+    }
+
+    .magazine-hero-actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .magazine-hero-actions .mag-btn {
+      width: 100%;
+    }
+
+    .magazine-hero-note {
+      justify-content: center;
+      text-align: center;
+    }
+
+    .route-preview {
+      padding: var(--space-4);
+    }
+
+    .mag-panel-visual {
+      aspect-ratio: 4 / 3;
+    }
+
+    .mag-panel-body {
+      padding: 1.25rem;
+    }
+
+    .mag-logo-tile img {
+      max-width: 150px;
+      height: 32px;
+    }
+
+    .mag-panel-actions {
+      flex-direction: column;
+    }
+
+    .mag-panel-actions .mag-btn {
+      width: 100%;
+    }
+
+    .magazine-route-stops li {
+      align-items: flex-start;
+      padding: var(--space-3);
+    }
+
+    .route-arrow {
+      width: 30px;
+      height: 30px;
+      margin-top: 2px;
+    }
+
+    .magazine-disclosure-card {
+      padding: var(--space-4);
+    }
+
+    .magazine-disclosure-links {
+      padding-left: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mag-panel:hover .mag-panel-visual img {
+      transform: none;
+    }
+
+    .route-stop:hover .route-stop-num,
+    .route-stop:hover > svg,
+    .route-arrow:hover {
+      transform: none;
+    }
+  }
+</style>

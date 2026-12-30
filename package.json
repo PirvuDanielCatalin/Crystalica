@@ -32,7 +32,7 @@
     "astro": "^7.4.2",
     "pagefind": "^1.5.2",
     "tailwindcss": "^4.3.3",
-    "wrangler": "^4.159.0"
+    "wrangler": "^4.173.1"
   },
   "devDependencies": {
     "@astrojs/react": "^7.1.9",
