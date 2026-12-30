@@ -828,6 +828,7 @@ img {
 
   .nav-menu-toggle {
     display: inline-flex;
+    margin-left: var(--space-2);
   }
 
   .mobile-nav-backdrop:not([hidden]) {

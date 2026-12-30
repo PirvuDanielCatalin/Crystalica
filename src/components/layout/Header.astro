@@ -388,10 +388,7 @@ const navItems = [
       setTimeout(() => clearInterval(interval), 20000);
     }
 
-    profileBtn.addEventListener('click', () => {
-      const clerk = window.__crystalicaClerk;
-      if (!clerk) return;
-
+    function openProfile(clerk) {
       if (clerk.user) {
         const username = clerk.user.username || '';
         if (username) {
@@ -402,6 +399,20 @@ const navItems = [
       } else {
         openModal(clerk, 'signIn');
       }
+    }
+
+    profileBtn.addEventListener('click', () => {
+      const clerk = window.__crystalicaClerk;
+      if (clerk && window.__crystalicaClerkStatus === 'ready') {
+        openProfile(clerk);
+        return;
+      }
+
+      // Clerk loads asynchronously from the CDN: if someone clicks before it is
+      // ready, open the popup as soon as it finishes initializing.
+      const status = window.__crystalicaClerkStatus;
+      if (status === 'failed' || status === 'disabled') return;
+      whenClerkReady(openProfile);
     });
 
     whenClerkReady((clerk) => {

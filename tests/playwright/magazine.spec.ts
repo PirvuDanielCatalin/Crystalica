@@ -241,6 +241,13 @@ test.describe('Mobile header collapse and menu', () => {
       await expect(page.locator('.header-nav')).toBeHidden();
       await expect(page.locator('.header-primary .logo')).toBeVisible();
 
+      // The menu toggle stays visibly separated from the Clerk profile button.
+      const profileBox = await page.locator('[data-profile-trigger]').boundingBox();
+      const toggleBox = await page.locator('[data-nav-toggle]').boundingBox();
+      expect(profileBox).not.toBeNull();
+      expect(toggleBox).not.toBeNull();
+      expect(toggleBox!.x - (profileBox!.x + profileBox!.width)).toBeGreaterThanOrEqual(4);
+
       // Secondary bar keeps only its full-width search trigger on phones.
       await expect(page.locator('[data-secondary-search-input]')).toBeVisible();
       await expect(page.locator('[data-secondary-auth]')).toBeHidden();

@@ -267,6 +267,43 @@ describe('Header mobile menu behaviour', () => {
     expect(document.querySelector('[data-mobile-account-label]')?.textContent).toBe('Conectare');
   });
 
+  it('opens the Clerk sign-in popup immediately when Clerk is ready', () => {
+    const { dom, window, document } = mountHeader();
+    doms.push(dom);
+
+    const clerk = {
+      user: null,
+      openSignIn: vi.fn(),
+      openSignUp: vi.fn(),
+      addListener: vi.fn(),
+    };
+    (window as any).__crystalicaClerk = clerk;
+    (window as any).__crystalicaClerkStatus = 'ready';
+
+    document.querySelector<HTMLButtonElement>('[data-profile-trigger]')!.click();
+    expect(clerk.openSignIn).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for Clerk to finish initializing before opening sign-in from an early click', async () => {
+    const { dom, window, document } = mountHeader();
+    doms.push(dom);
+
+    document.querySelector<HTMLButtonElement>('[data-profile-trigger]')!.click();
+
+    const clerk = {
+      user: null,
+      openSignIn: vi.fn(),
+      openSignUp: vi.fn(),
+      addListener: vi.fn(),
+    };
+    (window as any).__crystalicaClerk = clerk;
+    (window as any).__crystalicaClerkStatus = 'ready';
+
+    await new Promise((resolve) => window.setTimeout(resolve, 150));
+
+    expect(clerk.openSignIn).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the secondary bar visible at the top of the page', () => {
     const { dom, document } = mountHeader();
     doms.push(dom);
