@@ -2867,3 +2867,28 @@ html[data-auth="disabled"] .crystal-actions {
     font-size: var(--text-3xl);
   }
 }
+
+/* Filtering visibility states */
+.az-letter[hidden],
+.az-group[hidden],
+.az-card-shell[hidden],
+.az-nav[hidden],
+.az-empty[hidden] {
+  display: none;
+}
+
+.az-empty {
+  padding: var(--space-12) var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.az-empty p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.az-empty .az-empty-hint {
+  margin: 0;
+  font-size: var(--text-sm);
+}

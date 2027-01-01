@@ -239,57 +239,30 @@ const { placeholder = 'Caută cristale...', variant = 'header' } = Astro.props;
       results.hidden = false;
     }
 
-    // Page variant: filter crystal cards
-    function filterCards(query) {
-      const q = query.toLowerCase().trim();
-      const cards = document.querySelectorAll<HTMLElement>('[data-crystal-card]');
-      let visibleCount = 0;
-      
-      cards.forEach(card => {
-        const name = (card.dataset.name || '').toLowerCase();
-        const matches = !q || name.includes(q);
-        card.style.display = matches ? '' : 'none';
-        if (matches) visibleCount++;
-      });
-
-      // Hide/show empty letter groups
-      document.querySelectorAll('.az-group').forEach(group => {
-        const hasVisible = [...group.querySelectorAll<HTMLElement>('[data-crystal-card]')].some(c => c.style.display !== 'none');
-        group.style.display = hasVisible ? '' : 'none';
-      });
-
-      // Update count text
-      const countEl = document.querySelector('.section header p');
-      if (countEl) {
-        countEl.textContent = q ? `${visibleCount} cristale găsite` : `${crystalData.length} cristale, organizate alfabetic.`;
-      }
-    }
-
     function handleInput(value) {
       const q = value.toLowerCase().trim();
-      
-      if (!q) {
-        if (results) results.hidden = true;
-        clearBtn.hidden = true;
-        if (variant === 'page') {
-          filterCards('');
-        }
-        return;
-      }
+
+      clearBtn.hidden = value.length === 0;
+      activeIndex = -1;
 
       if (variant === 'page') {
         if (results) results.hidden = true;
-        filterCards(value);
-      } else {
-        const filtered = crystalData.filter(c => 
-          c.name.toLowerCase().includes(q) || 
-          c.formula.toLowerCase().includes(q)
-        );
-        renderDropdown(filtered);
+        document.dispatchEvent(new CustomEvent('crystal-search-change', {
+          detail: { query: value },
+        }));
+        return;
       }
-      
-      clearBtn.hidden = value.length === 0;
-      activeIndex = -1;
+
+      if (!q) {
+        if (results) results.hidden = true;
+        return;
+      }
+
+      const filtered = crystalData.filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        c.formula.toLowerCase().includes(q)
+      );
+      renderDropdown(filtered);
     }
 
     input.addEventListener('input', (e) => {

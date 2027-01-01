@@ -13,7 +13,7 @@
     "preview:pages": "wrangler pages dev dist/client",
     "clean:dev": "rm -rf node_modules/ dist/ .astro/ .vite/ .cache/ .wrangler/",
     "clean:test": "rm -rf test-results/ playwright-report/ coverage/ .vitest/",
-    "clean:extras": "rm -rf .vscode/ .DS_Store docs/ server/ client/",
+    "clean:extras": "rm -rf .vscode/ .DS_Store server/ client/",
     "clean": "npm run clean:dev && npm run clean:test && npm run clean:extras",
     "c_u_i_b": "npm run clean && npm update --ignore-scripts && npm install --ignore-scripts && npm run build",
     "c_u_i_b_d": "npm run c_u_i_b && npm run dev",
@@ -33,6 +33,12 @@
     "pagefind": "^1.5.2",
     "tailwindcss": "^4.3.3",
     "wrangler": "^4.173.1"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@astrojs/react": "^7.1.9",

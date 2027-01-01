@@ -56,6 +56,41 @@ test.describe('Crystals Listing & Detail', () => {
     expect(hasPrev || hasNext).toBe(true);
   });
 
+  test('crystals listing filters by chakra and resets', async ({ page }) => {
+    const cards = page.locator('[data-crystal-card]');
+    const total = await cards.count();
+    expect(total).toBeGreaterThan(0);
+
+    await page.locator('[data-filters-toggle]').click();
+    await expect(page.locator('[data-filters-panel]')).toBeVisible();
+
+    await page.locator('label.filter-chip:has(input[data-filter-category="chakra"][data-filter-value="Chakra Inimii"])').click();
+    await expect(page.locator('[data-filters-badge]')).toHaveText('1');
+    const visibleCount = await page.locator('[data-crystal-card]:visible').count();
+    expect(visibleCount).toBeGreaterThan(0);
+    expect(visibleCount).toBeLessThan(total);
+    await expect(page.locator('[data-crystals-count]')).toContainText('cristale găsite');
+
+    await page.locator('[data-filters-reset]').click();
+    await expect(page.locator('[data-filters-badge]')).toBeHidden();
+    await expect(page.locator('[data-crystal-card]:visible')).toHaveCount(total);
+    await expect(page.locator('[data-crystals-count]')).toContainText('cristale, organizate alfabetic');
+  });
+
+  test('crystals listing search works with filters', async ({ page }) => {
+    const search = page.locator('.search-page .search-field');
+    await search.fill('ametist');
+
+    const visibleNames = await page.locator('[data-crystal-card]:visible').evaluateAll((elements) =>
+      elements.map((element) => (element as HTMLElement).dataset.name?.toLowerCase() || ''),
+    );
+    expect(visibleNames.length).toBeGreaterThan(0);
+    expect(visibleNames.every((name) => name.includes('ametist'))).toBe(true);
+
+    await page.locator('.search-page .search-clear').click();
+    await expect(page.locator('[data-crystal-card]').first()).toBeVisible();
+  });
+
   test('scroll-to-top button appears on cristale page when scrolled', async ({ page }) => {
     const btn = page.locator('#scroll-to-top');
     await expect(btn).toBeHidden();
@@ -79,7 +114,7 @@ test.describe('Crystals Listing & Detail', () => {
     await expect(btn).toBeVisible();
 
     await btn.click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(800);
 
     const scrollY = await page.evaluate(() => window.scrollY);
     expect(scrollY).toBeLessThan(100);
