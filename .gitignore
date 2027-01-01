@@ -63,6 +63,5 @@ playwright-report/
 
 # Coverage
 coverage/
-docs/
 client/
 server/
