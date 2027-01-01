@@ -87,6 +87,13 @@ const { placeholder = 'Caută cristale...', variant = 'header' } = Astro.props;
     transition: all var(--transition-fast);
   }
   
+  .search-page .search-field {
+    height: 32px;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-radius: var(--radius-sm);
+  }
+  
   .search-field:focus {
     outline: none;
     border-color: var(--color-crystal-teal);
